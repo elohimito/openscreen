@@ -14,6 +14,9 @@ export interface Frame {
 
 /** The brightest channel a pixel may have and still count as capture black. */
 const BLACK_MAX = 12;
+/** 4:2:0 video smears the neighbour's color into a black line: still black to the eye (luma
+ * within BLACK_MAX), with one channel lifted no higher than this. */
+const BLEED_MAX = 40;
 /** What the first line inside the edge must average for the step to count as an edge. */
 const CONTENT_MIN = 24;
 /** Thicker than this is a letterbox or a dark interface, not a capture artifact. */
@@ -48,6 +51,15 @@ function brightness(frame: Frame, x: number, y: number): number {
 	return Math.max(frame.data[at], frame.data[at + 1], frame.data[at + 2]);
 }
 
+function isBlackPixel(frame: Frame, x: number, y: number): boolean {
+	const max = brightness(frame, x, y);
+	if (max <= BLACK_MAX) return true;
+	if (max > BLEED_MAX) return false;
+	const at = (y * frame.width + x) * 4;
+	const luma = 0.2126 * frame.data[at] + 0.7152 * frame.data[at + 1] + 0.0722 * frame.data[at + 2];
+	return luma <= BLACK_MAX;
+}
+
 /** One line `offset` pixels in from a side, over its middle: the corners are judged apart. */
 function readLine(frame: Frame, side: Side, offset: number) {
 	const horizontal = side === "top" || side === "bottom";
@@ -59,9 +71,10 @@ function readLine(frame: Frame, side: Side, offset: number) {
 	let black = 0;
 	let sum = 0;
 	for (let i = from; i < to; i += 1) {
-		const value = horizontal ? brightness(frame, i, fixed) : brightness(frame, fixed, i);
-		if (value <= BLACK_MAX) black += 1;
-		sum += value;
+		const x = horizontal ? i : fixed;
+		const y = horizontal ? fixed : i;
+		if (isBlackPixel(frame, x, y)) black += 1;
+		sum += brightness(frame, x, y);
 	}
 	return {
 		isBlack: black / (to - from) >= LINE_BLACK_FRACTION,

@@ -132,3 +132,11 @@ describe("loadDocumentProject", () => {
 		).rejects.toThrow();
 	});
 });
+
+describe("stored export quality", () => {
+	it("keeps every MP4 tier, including 1440p", () => {
+		for (const exportQuality of ["medium", "good", "qhd", "source"] as const) {
+			expect(normalizeProjectEditor({ exportQuality }).exportQuality).toBe(exportQuality);
+		}
+	});
+});

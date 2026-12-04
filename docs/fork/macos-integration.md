@@ -2,9 +2,11 @@
 
 Branch `feature/macos-integration-appearance`, based on upstream `main` at `dcc56c714`.
 
-Nothing here has been exercised on a running app. The code is covered by typechecks, lint,
-the i18n check, Vitest and a `vite build`. The dev app was not launched, no native binary
-was built or run, and the manual steps at the end are all still to do.
+The text below was written on the feature branch, before it was merged. Since then the merged
+build has been packaged and launched once on an Apple M1 Max: the HUD and permissions windows
+opened, the editor switched between light and dark live, and the Settings window opened on its
+General section. The menu bar, Dock behavior, login item, global shortcuts and every recording
+step are still unverified: the manual steps at the end remain to be done.
 
 ## What was implemented
 
@@ -94,8 +96,8 @@ folder, diagnostics, permissions), About and Updates (version and build details 
 
 ## Not done, partial or unverified
 
-- Nothing was tested in a running app or on a recording, and the light theme has had no
-  visual check. Expect some spacing or color fixes.
+- Nothing was tested on a recording. The light theme has been looked at only on the editor,
+  the Brand Presets menu and Settings, General. Expect some spacing or color fixes elsewhere.
 - The color audit covers the files listed above. It is not a proof that no hardcoded color
   remains elsewhere in the editor.
 - New strings in the 17 non-English `fork.json` files are English copies.

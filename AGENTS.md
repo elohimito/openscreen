@@ -184,3 +184,29 @@ The one rule to know before you merge anything: **there is one release branch pe
 - **Website i18n** is separate: 8 locales under `website/i18n/`. After changing an English doc, page or `<Translate>` string in `website/`, follow `website/i18n/TRANSLATING.md` ("Keeping translations up to date"); `npm run i18n:check` in `website/` lists what is behind.
 - **Build pipeline**: `npm run build` is full electron-builder. For iterating on renderer only, use `npm run build-vite` (Vite + tsc, no packaging).
 - **Product constraints**: the project is free forever and explicitly "not production-grade". Don't add paywalls, premium tiers, or logic that gates a feature on who the user is, and don't add upsell language to the README or UI copy. This is a hard constraint, not a judgement call. (A flag that hides an unfinished capture backend is fine — it gates on readiness, not on the user.)
+
+## This fork
+
+This repository is a personal fork of OpenScreen. Read [CUSTOMIZATIONS.md](CUSTOMIZATIONS.md) (what we added and which upstream files it touches) and [docs/fork/TASKS.md](docs/fork/TASKS.md) (ledger: done, pending, known issues, decisions) before changing anything. This section wins over the upstream text above where they differ.
+
+### Branches
+
+- `main` is a clean mirror of `getopenscreen/openscreen` `main`. Never commit to it. This replaces "Branch from `main`" above.
+- `custom` is the fork's product branch. Cut `feature/*` branches from it and merge them back into it.
+- Upstream changes arrive as one PR from `sync/upstream` into `custom`. Merge it with a merge commit, after review. Never resolve a conflict by taking upstream's side wholesale: see [docs/fork/upstream-sync.md](docs/fork/upstream-sync.md).
+
+### Commands
+
+- Use Node 22.22.1 (`nvm use 22.22.1`). Newer Node versions fail many unit tests (`localStorage` is undefined).
+- Before merging into `custom`: `npx tsc --noEmit`, `npx tsc -p tsconfig.test.json --noEmit`, `npm run lint`, `npm run i18n:check`, `npm run test`.
+- Installable macOS app: `scripts/fork-build-mac.sh` (`--dir` for an unpacked app only).
+
+### Where fork code goes
+
+- New code lives in `electron/fork/`, `src/lib/fork/`, `src/components/fork/`, `src/hooks/fork/`, `scripts/fork/`, `docs/fork/` and `src/i18n/locales/*/fork.json`. Keep edits to upstream files to small hooks, and add each one to `CUSTOMIZATIONS.md`.
+- Keep the app's identity (`electron/fork/identity.ts` and `electron-builder.custom.json5`) distinct from upstream's. No update feed, no usage ping.
+- Nothing brand-specific in reusable code. Example brands are data (`electron/fork/examples/`).
+- Preset data is versioned and validated (`src/lib/fork/brand/settings.ts`). Existing projects and preset files must keep loading; applying a preset must never change timeline content.
+- The app theme must never change recorded content, backgrounds, brand colors or exports.
+- Do not weaken Electron isolation settings, and never overwrite source recordings.
+- macOS integration (menu bar, lifecycle, shortcuts, appearance, Settings window): [docs/fork/macos-integration.md](docs/fork/macos-integration.md). Menu bar controls drive the existing recorder; do not add a second recording path. Closing a window must never end a take.

@@ -995,7 +995,7 @@
 /* ─── style presets menu (Composition pane header) ────────────── */
 /* A preset row plus its "⋯" button, which must never be part of the apply target. */
 .presetRow { display: flex; align-items: center; gap: 2px; }
-.presetRow .actionMenuRow { flex: 1; min-width: 0; }
+.presetRow .actionMenuRow { flex: 1; min-width: 0; align-items: center; }
 .presetRow .actionMenuMain { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .presetCheck {
 	flex-shrink: 0;

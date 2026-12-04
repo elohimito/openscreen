@@ -25,9 +25,20 @@ npx tsc
 npx vite build
 npm run licenses:generate
 
-if [ "${1:-}" = "--dir" ]; then
-	npx electron-builder --config electron-builder.custom.json5 --mac --"$eb_arch" --dir
-else
-	npx electron-builder --config electron-builder.custom.json5 --mac --"$eb_arch"
+eb() { npx electron-builder --config electron-builder.custom.json5 --publish never "$@"; }
+eb --mac --"$eb_arch" --dir
+
+if [ "$eb_arch" = arm64 ]; then out=mac-arm64; else out=mac; fi
+version=$(node -p 'require("./package.json").version')
+app="release/$version/$out/OpenScreen Custom.app"
+# Not a Developer ID signature. It seals the bundle under its own identifier, which macOS
+# needs to attach permissions to it (same as fork-release-mac.yml).
+codesign --force --deep --sign - --options runtime --entitlements macos.entitlements "$app"
+codesign --verify --deep --strict "$app"
+
+if [ "${1:-}" != "--dir" ]; then
+	# The target is named so that it replaces the config list, which also asks for the other arch.
+	eb --mac dmg --"$eb_arch" --prepackaged "$app"
 fi
-ls -d release/*/
+echo "App: $app"
+ls "release/$version"
