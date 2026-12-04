@@ -520,5 +520,17 @@
 			"left": "Links (px)",
 			"right": "Rechts (px)"
 		}
+	},
+	"edges": {
+		"title": "Fensterränder",
+		"help": "Schneidet schwarze Linien der Fensteraufnahme ab. Die Aufnahmedatei bleibt unverändert.",
+		"detect": "Schwarze Ränder erkennen",
+		"working": "Bilder werden gelesen…",
+		"preview": "Ränder ansehen",
+		"trimmed": "Schwarze Ränder abgeschnitten.",
+		"none": "Keine schwarzen Ränder gefunden.",
+		"cornersHidden": "Abgerundete Fensterecken gefunden. Die Eckenrundung verdeckt sie nun.",
+		"cornersNeedPadding": "Abgerundete Fensterecken gefunden. Füge Abstand hinzu, damit die Eckenrundung sie verdecken kann.",
+		"failed": "Die Aufnahme konnte nicht gelesen werden."
 	}
 }

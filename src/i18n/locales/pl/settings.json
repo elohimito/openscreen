@@ -520,5 +520,17 @@
 			"left": "Lewo (px)",
 			"right": "Prawo (px)"
 		}
+	},
+	"edges": {
+		"title": "Krawędzie okna",
+		"help": "Przycina czarne linie po przechwytywaniu okna. Plik nagrania pozostaje bez zmian.",
+		"detect": "Wykryj czarne krawędzie",
+		"working": "Odczyt klatek…",
+		"preview": "Podgląd krawędzi",
+		"trimmed": "Czarne krawędzie przycięte.",
+		"none": "Nie znaleziono czarnych krawędzi.",
+		"cornersHidden": "Wykryto zaokrąglone rogi okna. Zaokrąglenie teraz je ukrywa.",
+		"cornersNeedPadding": "Wykryto zaokrąglone rogi okna. Dodaj margines, aby zaokrąglenie mogło je ukryć.",
+		"failed": "Nie udało się odczytać nagrania."
 	}
 }

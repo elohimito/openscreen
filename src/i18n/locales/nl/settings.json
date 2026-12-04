@@ -520,5 +520,17 @@
 			"left": "Links (px)",
 			"right": "Rechts (px)"
 		}
+	},
+	"edges": {
+		"title": "Vensterranden",
+		"help": "Snijdt zwarte lijnen van de vensteropname weg. Het opnamebestand verandert niet.",
+		"detect": "Zwarte randen zoeken",
+		"working": "Beelden lezen…",
+		"preview": "Randen bekijken",
+		"trimmed": "Zwarte randen weggesneden.",
+		"none": "Geen zwarte randen gevonden.",
+		"cornersHidden": "Afgeronde vensterhoeken gevonden. De hoekronding verbergt ze nu.",
+		"cornersNeedPadding": "Afgeronde vensterhoeken gevonden. Voeg opvulling toe zodat de hoekronding ze kan verbergen.",
+		"failed": "De opname kon niet worden gelezen."
 	}
 }

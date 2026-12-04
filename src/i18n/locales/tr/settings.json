@@ -520,5 +520,17 @@
 			"left": "Sol (px)",
 			"right": "Sağ (px)"
 		}
+	},
+	"edges": {
+		"title": "Pencere kenarları",
+		"help": "Pencere yakalamanın bıraktığı siyah çizgileri kırpar. Kayıt dosyası değişmez.",
+		"detect": "Siyah kenarları algıla",
+		"working": "Kareler okunuyor…",
+		"preview": "Kenarları önizle",
+		"trimmed": "Siyah kenarlar kırpıldı.",
+		"none": "Siyah kenar bulunamadı.",
+		"cornersHidden": "Yuvarlak pencere köşeleri bulundu. Köşe yuvarlaklığı artık onları gizliyor.",
+		"cornersNeedPadding": "Yuvarlak pencere köşeleri bulundu. Köşe yuvarlaklığının gizleyebilmesi için dolgu ekleyin.",
+		"failed": "Kayıt okunamadı."
 	}
 }
