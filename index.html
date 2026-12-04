@@ -10,18 +10,20 @@
       // In the app the media query already reflects the appearance setting; the old
       // "openscreen-theme" choice counts until it has been carried over.
       try {
-        var legacy = localStorage.getItem("openscreen-appearance-synced")
+        const legacy = localStorage.getItem("openscreen-appearance-synced")
           ? null
           : localStorage.getItem("openscreen-theme");
-        var chosen = localStorage.getItem("openscreen-appearance") || legacy;
-        var dark =
+        const chosen = localStorage.getItem("openscreen-appearance") || legacy;
+        const dark =
           chosen === "dark" ||
           (chosen !== "light" && window.matchMedia("(prefers-color-scheme: dark)").matches);
         if (dark) {
           document.documentElement.setAttribute("data-theme", "dark");
           document.documentElement.classList.add("dark");
         }
-      } catch {}
+      } catch {
+        // Storage unavailable: stay light until the app applies the theme.
+      }
     </script>
     <style>
       html body {
