@@ -1,5 +1,6 @@
 import type { ChatExecutionStep } from "../lib/ai-edition/chatExecution";
 import type { StylePreset, StylePresetAppearance } from "../lib/ai-edition/stylePresets";
+import type { BrandSettings } from "../lib/fork/brand/settings";
 
 export const NATIVE_BRIDGE_CHANNEL = "native-bridge:invoke";
 export const NATIVE_BRIDGE_VERSION = 1;
@@ -1076,7 +1077,7 @@ export type NativeBridgeRequest =
 	| {
 			domain: "presets";
 			action: "create";
-			payload: { name: string; appearance: StylePresetAppearance };
+			payload: { name: string; appearance: StylePresetAppearance; brand?: BrandSettings };
 			requestId?: string;
 	  }
 	| {
@@ -1088,7 +1089,19 @@ export type NativeBridgeRequest =
 	| {
 			domain: "presets";
 			action: "update";
-			payload: { id: string; appearance: StylePresetAppearance };
+			payload: { id: string; appearance: StylePresetAppearance; brand?: BrandSettings };
+			requestId?: string;
+	  }
+	| {
+			domain: "presets";
+			action: "duplicate" | "exportToDialog";
+			payload: { id: string };
+			requestId?: string;
+	  }
+	| {
+			domain: "presets";
+			action: "importFromDialog";
+			payload?: EmptyPayload;
 			requestId?: string;
 	  }
 	| {

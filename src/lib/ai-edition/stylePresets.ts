@@ -25,6 +25,7 @@ import {
 	DEFAULT_CURSOR_THEME_ID,
 	readCursorAsArrow,
 } from "../cursor/cursorThemes";
+import { type BrandSettings, parseBrandSettings } from "../fork/brand/settings";
 import {
 	clampToBound,
 	DEFAULT_PROJECT_APPEARANCE,
@@ -85,6 +86,8 @@ export interface StylePreset {
 	/** ISO timestamp of the file's last modification. */
 	updatedAt: string;
 	appearance: StylePresetAppearance;
+	/** Fork: present on Brand Presets (see ../fork/brand/settings.ts). */
+	brand?: BrandSettings;
 	/** Set by `list` on the preset a new project starts from. */
 	forNewProjects?: boolean;
 }
@@ -94,6 +97,7 @@ export interface StylePresetFile {
 	version: typeof STYLE_PRESET_FORMAT_VERSION;
 	name: string;
 	appearance: StylePresetAppearance;
+	brand?: BrandSettings;
 }
 
 // Local copies of renderer enums: the modules that own them import through `@/`, which
@@ -400,12 +404,14 @@ export function compareStylePresets(a: StylePreset, b: StylePreset): number {
 export function serializeStylePresetFile(input: {
 	name: string;
 	appearance: StylePresetAppearance;
+	brand?: BrandSettings;
 }): string {
 	const file: StylePresetFile = {
 		format: STYLE_PRESET_FORMAT,
 		version: STYLE_PRESET_FORMAT_VERSION,
 		name: sanitizeStylePresetName(input.name),
 		appearance: parseStylePresetAppearance(input.appearance),
+		...(input.brand ? { brand: parseBrandSettings(input.brand) } : {}),
 	};
 	return `${JSON.stringify(file, null, 2)}\n`;
 }
@@ -504,5 +510,6 @@ export function parseStylePresetFile(json: unknown): StylePresetFile {
 		version: STYLE_PRESET_FORMAT_VERSION,
 		name: sanitizeStylePresetName(json.name),
 		appearance: parseStylePresetAppearance(json.appearance),
+		...(json.brand === undefined ? {} : { brand: parseBrandSettings(json.brand) }),
 	};
 }

@@ -1171,10 +1171,10 @@ export function createMediaTools(deps: MediaToolDeps): MediaTools {
 					projectId: z.string(),
 					path: z.string().describe(EXPORT_PATH_DESCRIPTIONS[transport]),
 					quality: z
-						.enum(["medium", "good", "source"])
+						.enum(["medium", "good", "qhd", "source"])
 						.optional()
 						.describe(
-							"MP4 only. The height: medium is 720 pixels, good is 1080 (default), source keeps the recording's. The width follows the format.",
+							"MP4 only. The height: medium is 720 pixels, good is 1080 (default), qhd is 1440, source keeps the recording's. The width follows the format.",
 						),
 					fps: z
 						.literal(MP4_FRAME_RATES)
@@ -1239,6 +1239,7 @@ export function createMediaTools(deps: MediaToolDeps): MediaTools {
 							// A GIF carries no quality: the export runner refuses one, and gifSize sizes it.
 							quality: gif ? null : (args.quality ?? "good"),
 							mp4FrameRate: args.fps ?? EXPORT_FPS,
+							mp4FrameRateGiven: args.fps !== undefined,
 							gifFrameRate: args.gifFrameRate ?? 15,
 							gifSizePreset: args.gifSize ?? "medium",
 							gifLoop: args.gifLoop ?? true,

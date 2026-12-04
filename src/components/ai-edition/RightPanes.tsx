@@ -343,7 +343,7 @@ export function isSupportedBackgroundImage(type: string, fileName: string): bool
  * inside it would unmount mid-pick and drop the file. That caller mounts `input` outside
  * the Popover; inline callers mount it next to the picker.
  */
-function useWallpaperFileInput(onPicked: (dataUrl: string) => void): {
+export function useWallpaperFileInput(onPicked: (dataUrl: string) => void): {
 	pick: () => void;
 	input: ReactNode;
 } {

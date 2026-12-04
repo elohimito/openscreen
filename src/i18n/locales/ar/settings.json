@@ -138,8 +138,8 @@
 		"shadowStrong": "قوي"
 	},
 	"stylePresets": {
-		"button": "الإعدادات المسبقة",
-		"menuLabel": "إعدادات النمط المسبقة",
+		"button": "إعدادات العلامة",
+		"menuLabel": "إعدادات العلامة",
 		"factoryName": "OpenScreen",
 		"factoryBadge": "مضمَّن",
 		"empty": "لا توجد إعدادات مسبقة محفوظة بعد",
@@ -266,7 +266,8 @@
 		"title": "دقة التصدير",
 		"low": "720p",
 		"high": "Source",
-		"medium": "1080p"
+		"medium": "1080p",
+		"qhd": "1440p"
 	},
 	"audioTrack": {
 		"defaultLabel": "مسار صوتي",
@@ -489,5 +490,35 @@
 		"copySuffix": "نسخة",
 		"empty": "لا توجد تدرجات محفوظة بعد.",
 		"storageFailed": "تعذر حفظ قائمة التدرجات."
+	},
+	"brandPresets": {
+		"includes": "يطبّق هذا الإعداد",
+		"groupVisual": "النمط المرئي",
+		"groupCursorZoom": "المؤشر والتكبير",
+		"groupWebcam": "كاميرا الويب",
+		"groupExport": "إعدادات التصدير",
+		"groupCapture": "الالتقاط والاقتصاص",
+		"applyOnly": "تطبيق فقط: {{group}}",
+		"edit": "تعديل…",
+		"duplicate": "تكرار",
+		"export": "تصدير إلى ملف…",
+		"import": "استيراد إعداد…",
+		"fromScratch": "إعداد جديد من الصفر…",
+		"editTitle": "تعديل إعداد العلامة",
+		"newTitle": "إعداد علامة جديد",
+		"exported": "تم تصدير الإعداد",
+		"imported": "تم استيراد «{{name}}»",
+		"autoZoom": "تكبير تلقائي",
+		"followCursor": "التكبير يتبع المؤشر",
+		"showWebcam": "إظهار كاميرا الويب",
+		"format": "تنسيق الملف",
+		"edgeCorrection": "تصحيح حواف الالتقاط السوداء",
+		"cropEnabled": "اقتصاص التسجيلات الجديدة",
+		"inset": {
+			"top": "أعلى (px)",
+			"bottom": "أسفل (px)",
+			"left": "يسار (px)",
+			"right": "يمين (px)"
+		}
 	}
 }

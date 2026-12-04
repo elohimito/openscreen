@@ -45,6 +45,8 @@ export interface CliExportRequest {
 	quality: ExportQuality | null;
 	/** MP4 frame rate, as the Export dialog offers it. */
 	mp4FrameRate: Mp4FrameRate;
+	/** Fork: without it, a frame rate the project stores wins over the default above. */
+	mp4FrameRateGiven?: boolean;
 	gifFrameRate: GifFrameRate | null;
 	gifSizePreset: GifSizePreset | null;
 	/** null = use the loop setting stored in the project. */

@@ -138,8 +138,8 @@
 		"shadowStrong": "Strong"
 	},
 	"stylePresets": {
-		"button": "Presets",
-		"menuLabel": "Style presets",
+		"button": "Brand Presets",
+		"menuLabel": "Brand Presets",
 		"factoryName": "OpenScreen",
 		"factoryBadge": "Built-in",
 		"empty": "No saved presets yet",
@@ -266,7 +266,8 @@
 		"title": "Export resolution",
 		"low": "720p",
 		"high": "Source",
-		"medium": "1080p"
+		"medium": "1080p",
+		"qhd": "1440p"
 	},
 	"audioTrack": {
 		"defaultLabel": "Audio track",
@@ -489,5 +490,35 @@
 		"copySuffix": "copy",
 		"empty": "No saved gradients yet.",
 		"storageFailed": "Could not save the gradient list."
+	},
+	"brandPresets": {
+		"includes": "This preset applies",
+		"groupVisual": "Visual style",
+		"groupCursorZoom": "Cursor and zoom",
+		"groupWebcam": "Webcam",
+		"groupExport": "Export settings",
+		"groupCapture": "Capture and crop",
+		"applyOnly": "Apply only: {{group}}",
+		"edit": "Edit…",
+		"duplicate": "Duplicate",
+		"export": "Export to file…",
+		"import": "Import preset…",
+		"fromScratch": "New preset from scratch…",
+		"editTitle": "Edit Brand Preset",
+		"newTitle": "New Brand Preset",
+		"exported": "Preset exported",
+		"imported": "Imported “{{name}}”",
+		"autoZoom": "Automatic zoom",
+		"followCursor": "Zooms follow the cursor",
+		"showWebcam": "Show webcam",
+		"format": "File format",
+		"edgeCorrection": "Correct black capture edges",
+		"cropEnabled": "Crop new recordings",
+		"inset": {
+			"top": "Top (px)",
+			"bottom": "Bottom (px)",
+			"left": "Left (px)",
+			"right": "Right (px)"
+		}
 	}
 }

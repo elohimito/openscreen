@@ -13,13 +13,16 @@ import {
 	compareStylePresets,
 	FACTORY_STYLE_PRESET_ID,
 	parseStylePresetFile,
+	STYLE_PRESET_DATA_URL_MAX_LENGTH,
 	STYLE_PRESET_FILE_EXTENSION,
+	STYLE_PRESET_NAME_MAX_LENGTH,
 	type StylePreset,
 	type StylePresetAppearance,
 	sanitizeStylePresetName,
 	serializeStylePresetFile,
 	stylePresetFileBaseName,
 } from "../../src/lib/ai-edition/stylePresets";
+import type { BrandSettings } from "../../src/lib/fork/brand/settings";
 import { renameWithRetry } from "../atomic-rename";
 
 export type StylePresetErrorCode = "NAME_TAKEN" | "NOT_FOUND" | "INVALID_ID";
@@ -45,6 +48,9 @@ export interface StylePresetRevealTarget {
  * folder so it travels with them, and has no preset extension so `list` never reads it.
  */
 const NEW_PROJECT_MARKER_FILE = ".new-project-preset";
+const EXAMPLES_MARKER_FILE = ".fork-examples-installed";
+/** Two embedded images at their cap, and room for the rest. */
+const IMPORT_MAX_BYTES = 2 * STYLE_PRESET_DATA_URL_MAX_LENGTH + 1024 * 1024;
 
 function isMissing(error: unknown): boolean {
 	return (error as NodeJS.ErrnoException)?.code === "ENOENT";
@@ -60,8 +66,12 @@ export class StylePresetService {
 	 */
 	private writeTail: Promise<void> = Promise.resolve();
 
-	constructor(directory: string) {
+	/** Fork: preset files the app ships as editable examples. */
+	private readonly examples: readonly unknown[];
+
+	constructor(directory: string, examples: readonly unknown[] = []) {
 		this.directory = path.resolve(directory);
+		this.examples = examples;
 	}
 
 	get directoryPath(): string {
@@ -96,6 +106,11 @@ export class StylePresetService {
 
 	async list(): Promise<StylePreset[]> {
 		await this.ensureDirectory();
+		if (this.examples.length > 0) {
+			await this.installExamples(this.examples).catch((error) => {
+				console.warn("[style-presets] could not install the example presets:", error);
+			});
+		}
 		const [{ presets }, marked] = await Promise.all([this.readEntries(), this.readMarker()]);
 		return presets.map((preset) =>
 			preset.id === marked ? { ...preset, forNewProjects: true } : preset,
@@ -114,23 +129,31 @@ export class StylePresetService {
 		});
 	}
 
-	/** The marked preset's look, or `null` when none is marked or it no longer reads. */
-	async newProjectAppearance(): Promise<StylePresetAppearance | null> {
+	/** The marked preset's look, or `null` when none is marked or it no longer reads.
+	 *  A Brand Preset's `brand` section rides along. */
+	async newProjectAppearance(): Promise<
+		(StylePresetAppearance & { brand?: BrandSettings }) | null
+	> {
 		const id = await this.readMarker();
 		if (id === null) return null;
 		try {
-			return (await this.read(id)).appearance;
+			const { appearance, brand } = await this.read(id);
+			return brand ? { ...appearance, brand } : appearance;
 		} catch (error) {
 			console.warn(`[style-presets] preset for new projects unavailable (${id}):`, error);
 			return null;
 		}
 	}
 
-	create(name: string, appearance: StylePresetAppearance): Promise<StylePreset> {
+	create(
+		name: string,
+		appearance: StylePresetAppearance,
+		brand?: BrandSettings,
+	): Promise<StylePreset> {
 		return this.serialise(async () => {
 			const cleanName = sanitizeStylePresetName(name);
 			// Validates before anything touches the disk.
-			const json = serializeStylePresetFile({ name: cleanName, appearance });
+			const json = serializeStylePresetFile({ name: cleanName, appearance, brand });
 			const id = stylePresetFileBaseName(cleanName);
 			this.assertNotFactoryId(id, cleanName);
 			await this.ensureDirectory();
@@ -147,7 +170,11 @@ export class StylePresetService {
 			const nextId = stylePresetFileBaseName(cleanName);
 			this.assertNotFactoryId(nextId, cleanName);
 			this.assertNameFree(await this.readEntries(), nextId, cleanName, id);
-			const json = serializeStylePresetFile({ name: cleanName, appearance: current.appearance });
+			const json = serializeStylePresetFile({
+				name: cleanName,
+				appearance: current.appearance,
+				brand: current.brand,
+			});
 			const from = this.pathFor(id);
 			const to = this.pathFor(nextId);
 			if (nextId === id) {
@@ -172,15 +199,109 @@ export class StylePresetService {
 		});
 	}
 
-	update(id: string, appearance: StylePresetAppearance): Promise<StylePreset> {
+	/** Without `brand`, the preset keeps the section it has. */
+	update(
+		id: string,
+		appearance: StylePresetAppearance,
+		brand?: BrandSettings,
+	): Promise<StylePreset> {
 		return this.serialise(async () => {
 			const current = await this.read(id);
 			await this.writeAtomic(
 				this.pathFor(id),
-				serializeStylePresetFile({ name: current.name, appearance }),
+				serializeStylePresetFile({
+					name: current.name,
+					appearance,
+					brand: brand ?? current.brand,
+				}),
 			);
 			return this.read(id);
 		});
+	}
+
+	/** A copy under the first free name: "Name 2", "Name 3", … */
+	duplicate(id: string): Promise<StylePreset> {
+		return this.serialise(async () => this.addUnderFreeName(await this.read(id), 2));
+	}
+
+	/**
+	 * Takes a preset file from anywhere into the folder. It is validated like any other, and
+	 * a name already in use gets a number rather than overwriting what is there.
+	 */
+	importFile(sourcePath: string): Promise<StylePreset> {
+		return this.serialise(async () => {
+			const { size } = await fs.stat(sourcePath);
+			if (size > IMPORT_MAX_BYTES) throw new TypeError("Preset file is too large.");
+			const text = await fs.readFile(sourcePath, "utf8");
+			let json: unknown;
+			try {
+				json = JSON.parse(text);
+			} catch {
+				throw new TypeError("Not an OpenScreen style preset file.");
+			}
+			const file = parseStylePresetFile(json);
+			return this.addUnderFreeName(file, 1);
+		});
+	}
+
+	/** Writes the preset to a path the user chose. Self-contained: images are inside. */
+	async exportFile(id: string, destinationPath: string): Promise<void> {
+		const preset = await this.read(id);
+		await this.writeAtomic(destinationPath, serializeStylePresetFile(preset));
+	}
+
+	/**
+	 * Adds the bundled example presets, once. The marker stays after the user deletes one,
+	 * so it does not come back.
+	 */
+	private installExamples(examples: readonly unknown[]): Promise<void> {
+		return this.serialise(async () => {
+			await this.ensureDirectory();
+			const marker = path.join(this.directory, EXAMPLES_MARKER_FILE);
+			try {
+				await fs.access(marker);
+				return;
+			} catch (error) {
+				if (!isMissing(error)) throw error;
+			}
+			for (const example of examples) {
+				const file = parseStylePresetFile(example);
+				const { presets } = await this.readEntries();
+				if (!presets.some((p) => p.name.toLowerCase() === file.name.toLowerCase())) {
+					await this.addUnderFreeName(file, 1);
+				}
+			}
+			await this.writeAtomic(marker, "1\n");
+		});
+	}
+
+	/** Only inside `serialise`. `first` is the number tried first; 1 means the bare name. */
+	private async addUnderFreeName(
+		source: { name: string; appearance: StylePresetAppearance; brand?: BrandSettings },
+		first: number,
+	): Promise<StylePreset> {
+		await this.ensureDirectory();
+		const entries = await this.readEntries();
+		for (let n = first; n < first + 1000; n += 1) {
+			const suffix = n === 1 ? "" : ` ${n}`;
+			const name = sanitizeStylePresetName(
+				`${source.name.slice(0, STYLE_PRESET_NAME_MAX_LENGTH - suffix.length)}${suffix}`,
+			);
+			const id = stylePresetFileBaseName(name);
+			try {
+				this.assertNotFactoryId(id, name);
+				this.assertNameFree(entries, id, name);
+			} catch (error) {
+				if (error instanceof StylePresetError && error.code === "NAME_TAKEN") continue;
+				throw error;
+			}
+			await this.writeAtomic(
+				this.pathFor(id),
+				serializeStylePresetFile({ name, appearance: source.appearance, brand: source.brand }),
+			);
+			return this.read(id);
+		}
+		throw new StylePresetError("NAME_TAKEN", `No free name for "${source.name}".`);
 	}
 
 	delete(id: string): Promise<void> {
@@ -242,7 +363,13 @@ export class StylePresetService {
 			throw error;
 		}
 		const file = parseStylePresetFile(JSON.parse(raw));
-		return { id, name: file.name, updatedAt: mtime.toISOString(), appearance: file.appearance };
+		return {
+			id,
+			name: file.name,
+			updatedAt: mtime.toISOString(),
+			appearance: file.appearance,
+			...(file.brand ? { brand: file.brand } : {}),
+		};
 	}
 
 	/** Every preset file's id (valid or not — it still occupies its name on disk) and every

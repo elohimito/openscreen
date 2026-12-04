@@ -26,7 +26,7 @@ function Harness() {
 			disabled={false}
 			onChange={write}
 			onLiveChange={write}
-			onCommit={() => {}}
+			onCommit={() => undefined}
 		/>
 	);
 }

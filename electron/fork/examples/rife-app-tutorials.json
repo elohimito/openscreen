@@ -1,0 +1,53 @@
+{
+	"format": "openscreen-style-preset",
+	"version": 1,
+	"name": "Rife App Tutorials",
+	"appearance": {
+		"wallpaper": "linear-gradient(135deg, #e8ece2 0%, #a5b395 100%)",
+		"wallpaperMotion": "none",
+		"frame": "none",
+		"frameTheme": "light",
+		"aspectRatio": "16:9",
+		"shadowIntensity": 0.35,
+		"backgroundBlur": 0,
+		"motionBlurAmount": 0.2,
+		"depthOfField": true,
+		"borderRadius": 18,
+		"padding": 18,
+		"webcamLayoutPreset": "no-webcam",
+		"webcamMaskShape": "square",
+		"webcamRoundness": 0.3,
+		"webcamMirrored": false,
+		"webcamReactiveZoom": true,
+		"webcamSizePreset": 40,
+		"webcamBackgroundMode": "none",
+		"webcamWallpaper": "/wallpapers/wallpaper11.jpg",
+		"webcamBlurIntensity": 0.5,
+		"cursor": {
+			"size": 4.5,
+			"smoothing": 0.3,
+			"motionBlur": 0.2,
+			"clickBounce": 1,
+			"model3d": false,
+			"asArrow": ["text", "grab", "resize", "busy", "crosshair", "not-allowed", "help", "up-arrow"],
+			"clickImpact": false,
+			"clickSound": false,
+			"clickSoundGainDb": 0
+		},
+		"cursorShow": true,
+		"cursorAutoHide": false,
+		"cursorTheme": "default"
+	},
+	"brand": {
+		"version": 1,
+		"groups": ["visual", "cursorZoom", "webcam", "export", "capture"],
+		"zoom": { "autoZoom": true, "scale": 1.6, "followCursor": false },
+		"webcam": { "anchor": "bottom-right", "shadow": 0.4 },
+		"export": { "format": "mp4", "quality": "qhd", "fps": 30, "gifFrameRate": 15 },
+		"capture": {
+			"cropEnabled": false,
+			"insets": { "top": 0, "bottom": 0, "left": 0, "right": 0 },
+			"edgeCorrection": true
+		}
+	}
+}

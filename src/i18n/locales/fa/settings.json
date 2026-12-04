@@ -138,8 +138,8 @@
 		"shadowStrong": "زیاد"
 	},
 	"stylePresets": {
-		"button": "پیش‌تنظیم‌ها",
-		"menuLabel": "پیش‌تنظیم‌های سبک",
+		"button": "پیش‌تنظیم‌های برند",
+		"menuLabel": "پیش‌تنظیم‌های برند",
 		"factoryName": "OpenScreen",
 		"factoryBadge": "داخلی",
 		"empty": "هنوز پیش‌تنظیمی ذخیره نشده است",
@@ -266,7 +266,8 @@
 		"title": "وضوح خروجی",
 		"low": "720p",
 		"high": "مانند منبع",
-		"medium": "1080p"
+		"medium": "1080p",
+		"qhd": "1440p"
 	},
 	"audioTrack": {
 		"defaultLabel": "ترک صوتی",
@@ -489,5 +490,35 @@
 		"copySuffix": "رونوشت",
 		"empty": "هنوز گرادیانی ذخیره نشده است.",
 		"storageFailed": "ذخیرهٔ فهرست گرادیان‌ها ممکن نشد."
+	},
+	"brandPresets": {
+		"includes": "این پیش‌تنظیم اعمال می‌کند",
+		"groupVisual": "سبک ظاهری",
+		"groupCursorZoom": "نشانگر و بزرگ‌نمایی",
+		"groupWebcam": "وب‌کم",
+		"groupExport": "تنظیمات خروجی",
+		"groupCapture": "ضبط و برش",
+		"applyOnly": "فقط اعمال: {{group}}",
+		"edit": "ویرایش…",
+		"duplicate": "تکثیر",
+		"export": "برون‌بری به پرونده…",
+		"import": "درون‌ریزی پیش‌تنظیم…",
+		"fromScratch": "پیش‌تنظیم تازه از ابتدا…",
+		"editTitle": "ویرایش پیش‌تنظیم برند",
+		"newTitle": "پیش‌تنظیم برند تازه",
+		"exported": "پیش‌تنظیم برون‌بری شد",
+		"imported": "«{{name}}» درون‌ریزی شد",
+		"autoZoom": "بزرگ‌نمایی خودکار",
+		"followCursor": "بزرگ‌نمایی نشانگر را دنبال می‌کند",
+		"showWebcam": "نمایش وب‌کم",
+		"format": "قالب پرونده",
+		"edgeCorrection": "اصلاح لبه‌های سیاه ضبط",
+		"cropEnabled": "برش ضبط‌های تازه",
+		"inset": {
+			"top": "بالا (px)",
+			"bottom": "پایین (px)",
+			"left": "چپ (px)",
+			"right": "راست (px)"
+		}
 	}
 }
