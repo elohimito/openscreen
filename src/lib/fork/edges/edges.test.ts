@@ -46,6 +46,22 @@ describe("black edge detection", () => {
 		expect(thrice(() => 0).insets).toEqual(none);
 	});
 
+	it("counts a black column that 4:2:0 video tinted with its neighbour's color", () => {
+		// Measured from a decoded H.264 frame: black beside saturated blue.
+		const columns = [
+			[0, 0, 6],
+			[0, 4, 34],
+		];
+		const tinted = frame(() => 0);
+		for (let y = 0; y < H; y += 1) {
+			for (let x = 0; x < W; x += 1) {
+				tinted.data.set(columns[W - 1 - x] ?? [45, 103, 207], (y * W + x) * 4);
+			}
+		}
+		const edges = analyzeFrame(tinted);
+		expect(combineEdges([edges, edges, edges]).insets.right).toBe(2);
+	});
+
 	it("needs the edge in every sampled frame, and enough frames", () => {
 		const edged: Pixel = (x) => (x >= W - 2 ? 0 : 220);
 		const clean: Pixel = () => 220;
