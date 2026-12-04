@@ -20,7 +20,8 @@
 3. **Settings > General > Features**: enable **Issues** (forks have them off; the sync reports
    failures as issues).
 4. **Settings > General > Pull Requests**: keep **Allow merge commits** on.
-5. **Actions** tab: enable workflows for the fork.
+5. **Actions** tab: enable workflows for the fork. (If `gh workflow list` stays empty, turning
+   Actions off and on again under **Settings > Actions > General** registers them.)
 6. Straight away, disable upstream's workflows (schedules, releases, Discord, Homebrew, store
    publishing and so on would otherwise run here):
 
