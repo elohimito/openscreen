@@ -189,6 +189,8 @@ export class ForkActions implements MenuBarActions {
 						services.documents.listProjects().catch(() => []),
 					])
 				: [[], []];
+		// Apple's picker chooses the display itself, so a list here would promise too much.
+		const displays = services?.systemPickerOwnsSources() ? [] : screen.getAllDisplays();
 		return {
 			status,
 			presets: presets.map((preset) => ({
@@ -200,7 +202,7 @@ export class ForkActions implements MenuBarActions {
 				id: project.id,
 				title: project.title || forkT("menu.untitled"),
 			})),
-			displays: screen.getAllDisplays().map((display, index) => ({
+			displays: displays.map((display, index) => ({
 				id: String(display.id),
 				name: display.label || displayLabel(index + 1),
 			})),
