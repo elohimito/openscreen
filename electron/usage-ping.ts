@@ -166,7 +166,8 @@ export function planUsagePing(
 	env: Readonly<Record<string, string | undefined>>,
 	now: Date,
 ): { firstThisWeek: boolean; firstThisMonth: boolean; keys: ReturnType<typeof periodKeys> } | null {
-	if (!state.enabled || channel === "dev" || doNotTrack(env) || isSet(env.CI)) return null;
+	if (!state.enabled || channel === "dev" || channel === "fork" || doNotTrack(env) || isSet(env.CI))
+		return null;
 	const keys = periodKeys(now);
 	if (state.day === keys.day) return null;
 	return {
@@ -493,7 +494,14 @@ export function countToolCall(
 	name: string,
 	env: Readonly<Record<string, string | undefined>> = process.env,
 ): void {
-	if (channel === "dev" || doNotTrack(env) || isSet(env.CI) || !TOOL_NAME.test(name)) return;
+	if (
+		channel === "dev" ||
+		channel === "fork" ||
+		doNotTrack(env) ||
+		isSet(env.CI) ||
+		!TOOL_NAME.test(name)
+	)
+		return;
 	updateUsagePingState(userData, (state) =>
 		state.enabled ? { ...state, tools: added(state.tools, { [name]: 1 }) } : null,
 	);

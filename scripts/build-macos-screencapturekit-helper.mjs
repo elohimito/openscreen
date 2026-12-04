@@ -42,7 +42,11 @@ const xcodebuildVersion = spawnSync("xcodebuild", ["-version"], {
 	encoding: "utf8",
 });
 
-if (xcodebuildVersion.status !== 0) {
+// The Command Line Tools alone have built both helpers (Swift 6.3, macOS 26 SDK). Opt-in,
+// so a machine with a partial toolchain still gets upstream's explanation.
+if (xcodebuildVersion.status !== 0 && process.env.OPENSCREEN_ALLOW_COMMAND_LINE_TOOLS === "1") {
+	console.warn("Full Xcode is not active; building with the Command Line Tools.");
+} else if (xcodebuildVersion.status !== 0) {
 	const message = `${xcodebuildVersion.stderr ?? ""}${xcodebuildVersion.stdout ?? ""}`.trim();
 	console.error(
 		[

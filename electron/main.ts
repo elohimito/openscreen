@@ -738,7 +738,8 @@ let usagePingEnabled = true;
 
 /** Hidden where the ping never runs anyway: a dev build, or DO_NOT_TRACK set. */
 function showUsagePingToggle(): boolean {
-	return getInstallChannel() !== "dev" && !doNotTrack(process.env);
+	const channel = getInstallChannel();
+	return channel !== "dev" && channel !== "fork" && !doNotTrack(process.env);
 }
 
 /** The box shows a choice once it is stored: one the disk refused leaves it as it was. */

@@ -1,0 +1,12 @@
+// The fork's packaging: upstream's config with its own identity and no update feed.
+// Keep appId/productName in step with electron/fork/identity.ts.
+{
+	"extends": "./electron-builder.json5",
+	"appId": "io.github.elohimito.openscreen-custom",
+	"productName": "OpenScreen Custom",
+	// userData, logs and the single-instance lock follow the app name, so the official
+	// OpenScreen and this build never share settings or replace one another.
+	"extraMetadata": { "name": "openscreen-custom", "productName": "OpenScreen Custom" },
+	// No publish provider: no app-update.yml, so electron-updater has nothing to read.
+	"publish": null
+}

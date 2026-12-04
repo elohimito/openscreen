@@ -26,6 +26,8 @@ export type InstallChannel =
 	| "flatpak"
 	| "snap"
 	| "nix"
+	/** This fork. It is rebuilt from source and must never take an official release. */
+	| "fork"
 	/** Unpacked `npm run dev`, or a build we cannot classify. */
 	| "dev"
 	| "unknown";
@@ -66,6 +68,7 @@ const PLATFORM_OWNED: ReadonlySet<InstallChannel> = new Set<InstallChannel>([
 	"flatpak",
 	"snap",
 	"nix",
+	"fork",
 ]);
 
 /** Pure decision table. Order matters: the platform-owned markers are checked FIRST because
@@ -134,7 +137,9 @@ export function offersUpdateCheck(
 let cachedChannel: InstallChannel | null = null;
 
 export function getInstallChannel(): InstallChannel {
-	if (cachedChannel === null) cachedChannel = classifyInstall(probeInstall());
+	// Not classified: whatever a fork build was installed as, an official update would
+	// replace it and drop its features (docs/fork/upstream-sync.md).
+	if (cachedChannel === null) cachedChannel = "fork";
 	return cachedChannel;
 }
 
