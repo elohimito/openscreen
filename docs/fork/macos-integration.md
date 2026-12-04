@@ -12,6 +12,11 @@ step are still unverified: the manual steps at the end remain to be done.
 
 ### A. Menu bar
 
+On a MacBook with a camera notch, macOS silently hides the icons that do not fit to the right of
+it. The app therefore asks for a spot near the right end the first time (`menuBarPosition.ts`).
+Cmd-drag moves the icon, and the chosen spot is kept. If it is still hidden, remove other menu
+bar icons.
+
 The existing tray is extended on macOS; there is still only one tray icon.
 
 - Idle: the monochrome template image. Recording: the record icon with the elapsed time
