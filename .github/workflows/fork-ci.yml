@@ -1,0 +1,149 @@
+name: Fork - CI
+
+# Fork-only checks for `custom`. Also called by fork-upstream-sync.yml, which
+# passes `merge_sha` to test the merge of an upstream commit into `custom`.
+on:
+  pull_request:
+    branches: [custom]
+  push:
+    branches: [custom]
+  workflow_dispatch:
+  workflow_call:
+    inputs:
+      ref:
+        description: "Commit to check out"
+        required: false
+        type: string
+        default: ""
+      merge_sha:
+        description: "Upstream commit to merge into it, locally, before checking"
+        required: false
+        type: string
+        default: ""
+
+permissions:
+  contents: read
+
+concurrency:
+  group: fork-ci-${{ github.ref }}-${{ inputs.merge_sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+# When `merge_sha` is set the tree holds upstream code nobody has reviewed. Those
+# runs save and restore no caches, so they cannot seed one that a later run on
+# `custom` would pick up. (Nothing here gets secrets or a write token either.)
+
+jobs:
+  checks:
+    name: Typecheck, lint, i18n, tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.ref }}
+          # 0 (full history) only when merging. Written this way round because 0 is falsy.
+          fetch-depth: ${{ inputs.merge_sha == '' && 1 || 0 }}
+          persist-credentials: false
+
+      - name: Merge the upstream commit (local only, never pushed)
+        if: inputs.merge_sha != ''
+        env:
+          MERGE_SHA: ${{ inputs.merge_sha }}
+        run: |
+          git cat-file -e "${MERGE_SHA}^{commit}" 2>/dev/null \
+            || git fetch --no-tags https://github.com/getopenscreen/openscreen.git main
+          git -c user.name=fork-ci -c user.email=fork-ci@invalid merge --no-ff --no-edit "$MERGE_SHA"
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: ${{ inputs.merge_sha == '' && 'npm' || '' }}
+          package-manager-cache: ${{ inputs.merge_sha == '' }}
+
+      - id: install
+        run: npm ci
+
+      # Each check runs even when an earlier one failed, so one run reports them all.
+      - name: Typecheck (app)
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: npx tsc --noEmit
+
+      - name: Typecheck (tests)
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: npx tsc -p tsconfig.test.json --noEmit
+
+      - name: Lint
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: npm run lint
+
+      - name: i18n check
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: npm run i18n:check
+
+      - name: Unit tests
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: npm test
+
+      - name: Vite build
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: npx vite build
+
+  macos:
+    name: macOS Swift tests and build
+    # Floating arm64 label: .github/scripts/macos-runner-images.test.mjs refuses a pinned one.
+    runs-on: macos-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.ref }}
+          # 0 (full history) only when merging. Written this way round because 0 is falsy.
+          fetch-depth: ${{ inputs.merge_sha == '' && 1 || 0 }}
+          persist-credentials: false
+
+      - name: Merge the upstream commit (local only, never pushed)
+        if: inputs.merge_sha != ''
+        env:
+          MERGE_SHA: ${{ inputs.merge_sha }}
+        run: |
+          git cat-file -e "${MERGE_SHA}^{commit}" 2>/dev/null \
+            || git fetch --no-tags https://github.com/getopenscreen/openscreen.git main
+          git -c user.name=fork-ci -c user.email=fork-ci@invalid merge --no-ff --no-edit "$MERGE_SHA"
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: ${{ inputs.merge_sha == '' && 'npm' || '' }}
+          package-manager-cache: ${{ inputs.merge_sha == '' }}
+
+      - run: npm ci
+
+      - name: Swift tests
+        run: |
+          swift --version
+          npm run test:swift:mac
+
+      - name: Build the Swift capture helpers
+        run: npm run build:native:mac
+
+      # fetch-ffmpeg-macos.mjs compiles ffmpeg from source (about 5 minutes).
+      - name: Cache LGPL ffmpeg tree
+        if: inputs.merge_sha == ''
+        uses: actions/cache@v6
+        with:
+          path: crates/thirdparty
+          key: fork-ffmpeg-macos-arm64-${{ hashFiles('scripts/fetch-ffmpeg-macos.mjs') }}
+
+      - name: Vendor LGPL ffmpeg
+        run: npm run fetch:ffmpeg:mac
+
+      - name: Install Rust toolchain
+        run: |
+          curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --default-toolchain stable --target aarch64-apple-darwin
+          echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
+
+      - name: Build the Metal compositor addon
+        run: npm run build:native:compositor:mac
+
+      - name: Typecheck and build the app
+        run: npx tsc && npx vite build
