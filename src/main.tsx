@@ -4,6 +4,7 @@ import App from "./App.tsx";
 import { I18nProvider } from "./contexts/I18nContext";
 import { clearStaleSourceCache } from "./lib/exporter/localSourceFile";
 import "./hooks/rendererConsoleForwarder";
+import { startAppearance } from "./lib/fork/appearance";
 import "./index.css";
 
 const windowType = new URLSearchParams(window.location.search).get("windowType") || "";
@@ -27,6 +28,8 @@ if (
 	document.documentElement.style.background = "transparent";
 	document.getElementById("root")?.style.setProperty("background", "transparent");
 }
+
+startAppearance();
 
 ReactDOM.createRoot(document.getElementById("root")!).render(
 	<React.StrictMode>

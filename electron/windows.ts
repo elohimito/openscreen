@@ -10,6 +10,7 @@ import {
 	shouldTrackEditorWindow,
 	WAYLAND_MAXIMIZE_SETTLE_MS,
 } from "./editorWindowState";
+import { followWindowTheme, windowBackground } from "./fork/appearance";
 import {
 	clampHudBoundsToWorkArea,
 	HUD_WINDOW_MIN,
@@ -660,7 +661,7 @@ export function createHudOverlayWindow(): BrowserWindow {
 					parent: win,
 					width: isNotifications ? 420 : 360,
 					height: isNotifications ? 100 : 560,
-					backgroundColor: isNotifications ? "#00000000" : "#15191e",
+					backgroundColor: isNotifications ? "#00000000" : windowBackground("#15191e", "#ffffff"),
 					// On tiling Wayland compositors, the requested size alone isn't enough:
 					// Hyprland tiled the resizable settings window across the work area.
 					resizable: false,
@@ -729,7 +730,7 @@ export function createEditorWindow(query: Record<string, string> = {}): BrowserW
 		alwaysOnTop: false,
 		skipTaskbar: false,
 		title: "OpenScreen",
-		backgroundColor: "#09090b",
+		backgroundColor: windowBackground(),
 		show: false, // shown via ready-to-show to avoid white flash on first load
 		webPreferences: {
 			preload: path.join(__dirname, "preload.mjs"),
@@ -805,6 +806,8 @@ export function createEditorWindow(query: Record<string, string> = {}): BrowserW
 		win.setAutoHideMenuBar(true);
 	}
 
+	followWindowTheme(win);
+
 	// Show only once painted to avoid a white flash on cold Vite start.
 	win.once("ready-to-show", () => {
 		if (!HEADLESS) win.show();
@@ -817,7 +820,7 @@ export function createEditorWindow(query: Record<string, string> = {}): BrowserW
 		// Windows/Linux the topbar uses the `titlebar-area-*` env vars instead.
 		win.webContents
 			.insertCSS(
-				`html, body, #root { background: #09090b !important; }
+				`html, body, #root { background: var(--bg, #09090b) !important; }
 				 :root { --titlebar-inset-left: ${isMac ? "68px" : "0px"}; }`,
 			)
 			.catch(() => {
@@ -954,7 +957,7 @@ export function createPermissionsWindow(): BrowserWindow {
 		maximizable: false,
 		fullscreenable: false,
 		title: "OpenScreen",
-		backgroundColor: "#0b0c0f",
+		backgroundColor: windowBackground("#0b0c0f"),
 		show: false,
 		webPreferences: {
 			preload: path.join(__dirname, "preload.mjs"),
@@ -963,6 +966,7 @@ export function createPermissionsWindow(): BrowserWindow {
 			contextIsolation: true,
 		},
 	});
+	followWindowTheme(win, "#0b0c0f");
 
 	win.once("ready-to-show", () => {
 		if (!HEADLESS) {
@@ -1081,7 +1085,7 @@ export function createNotesWindow(): BrowserWindow {
 		minHeight: min.height,
 		...(wayland ? {} : { maxWidth: max.width, maxHeight: max.height }),
 		title: "OpenScreen - Notes",
-		backgroundColor: "#09090b",
+		backgroundColor: windowBackground(),
 		resizable: true,
 		alwaysOnTop: true,
 		skipTaskbar: false,
@@ -1100,6 +1104,7 @@ export function createNotesWindow(): BrowserWindow {
 		win.setAutoHideMenuBar(true);
 	}
 	keepAlwaysOnTop(win);
+	followWindowTheme(win);
 
 	applyContentProtection(win, "Notes");
 	win.once("ready-to-show", () => {

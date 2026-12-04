@@ -54,6 +54,7 @@ import {
 	totalVirtualDuration,
 } from "@/lib/ai-edition/timeline/virtual-preview";
 import { firstTimelineBusyView } from "@/lib/ai-edition/transcription/status";
+import { forkApi } from "@/lib/fork/bridge";
 import { matchesShortcut } from "@/lib/shortcuts";
 import { nativeBridgeClient } from "@/native";
 import type { AiEditionProjectSummary, AiEditionRecordingsDisposal } from "@/native/contracts";
@@ -437,10 +438,15 @@ export function NewEditorShell() {
 		void (async () => {
 			if (!window.electronAPI) return;
 			try {
-				if (await importPendingRecording((warning) => toast.warning(warning))) {
-					toast.success("Recording added to a new project");
+				const imported = await importPendingRecording((warning) => toast.warning(warning));
+				if (imported) toast.success("Recording added to a new project");
+				// A project picked from the menu bar opened this editor: it wins.
+				const requested = await forkApi()?.takePendingProject();
+				if (requested) {
+					await loadProject(requested);
 					return;
 				}
+				if (imported) return;
 			} catch (err) {
 				toast.error("Could not auto-create project from recording", {
 					description: err instanceof Error ? err.message : String(err),
@@ -915,6 +921,12 @@ export function NewEditorShell() {
 			}
 		},
 		[loadProject],
+	);
+
+	// A project picked from the menu bar while this editor is open.
+	useEffect(
+		() => forkApi()?.onOpenProject((id) => void handleSelectProject(id)),
+		[handleSelectProject],
 	);
 
 	// The dialog's starting point picks the tab the fresh project opens on:

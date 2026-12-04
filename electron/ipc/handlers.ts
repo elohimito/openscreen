@@ -81,6 +81,8 @@ import { hideCountdownOverlay } from "../countdownOverlay";
 import { isDiagnosticModeEnabled, mainLogFile } from "../diagnostics/main-log-file";
 import { createZip } from "../diagnostics/zip";
 import rifeAppTutorials from "../fork/examples/rife-app-tutorials.json";
+import { takePickerModes } from "../fork/pickerModes";
+import { getSettingsWindow } from "../fork/settingsWindow";
 import { mainT } from "../i18n";
 import { getInstallChannel } from "../install-channel";
 import {
@@ -2250,7 +2252,12 @@ export function registerIpcHandlers(
 	 */
 	function macPickerExcludedWindowIds() {
 		ensureMacCameraPreviewWindow();
-		const appWindowSourceIds = [getMainWindow(), getNotesWindow(), getCameraPreviewWindow()]
+		const appWindowSourceIds = [
+			getMainWindow(),
+			getNotesWindow(),
+			getCameraPreviewWindow(),
+			getSettingsWindow(),
+		]
 			.filter((window): window is BrowserWindow => !!window && !window.isDestroyed())
 			.map((window) => window.getMediaSourceId());
 		return collectMacCaptureExcludedWindowIds(appWindowSourceIds);
@@ -2277,6 +2284,7 @@ export function registerIpcHandlers(
 			pick = await session.present(
 				excludedWindowIds,
 				appSettings.getSnapshot().recording.hideDesktopIcons,
+				takePickerModes(),
 			);
 		} finally {
 			if (hideHud && !hud.isDestroyed()) {
@@ -2546,7 +2554,7 @@ export function registerIpcHandlers(
 		return { source: resolveX11CaptureSource(selectedSource, screen.getAllDisplays()) };
 	}
 
-	ipcMain.handle("open-source-selector", async () => {
+	async function openSourceSelector() {
 		// Nothing to open on Wayland WHEN THE NATIVE HELPER IS THERE. The selector's
 		// own `desktopCapturer.getSources()` raises a portal dialog — a SECOND
 		// one, for a session that is thrown away — and whatever it returns cannot
@@ -2587,7 +2595,29 @@ export function registerIpcHandlers(
 		}
 		createSourceSelectorWindow();
 		return { opened: true };
-	});
+	}
+	ipcMain.handle("open-source-selector", () => openSourceSelector());
+
+	/** The menu bar's "Record Entire Screen". False when the choice has to be made by hand. */
+	async function selectScreen(displayId: string) {
+		if (await linuxPortalOwnsSources(process.platform, findLinuxCaptureHelperPath(), process.env)) {
+			return false;
+		}
+		if (process.platform === "darwin") {
+			const permissions = await getMacPermissions().read();
+			if (permissions.screen !== "granted" || permissions.screenRequiresRelaunch) return false;
+		}
+		const sources = await getSourcesForPickers({
+			types: ["screen"],
+			thumbnailSize: { width: 0, height: 0 },
+		});
+		const match =
+			sources.find((source) => source.display_id === displayId) ??
+			(sources.length === 1 ? sources[0] : undefined);
+		if (!match) return false;
+		const { id, name, display_id } = match;
+		return !!(await selectSource({ id, name, display_id }));
+	}
 
 	const cameraPreview = new CameraPreviewController(
 		createCameraPreviewWindow,
@@ -3481,7 +3511,12 @@ export function registerIpcHandlers(
 				pick?.bounds ?? request.source.bounds ?? sourceDisplay?.bounds ?? getSelectedSourceBounds();
 			const captureExcludedWindowSourceIds: string[] = [];
 			if (request.source.type === "display") {
-				for (const window of [getMainWindow(), getNotesWindow(), getCameraPreviewWindow()]) {
+				for (const window of [
+					getMainWindow(),
+					getNotesWindow(),
+					getCameraPreviewWindow(),
+					getSettingsWindow(),
+				]) {
 					if (window && !window.isDestroyed()) {
 						captureExcludedWindowSourceIds.push(window.getMediaSourceId());
 					}
@@ -5671,6 +5706,15 @@ export function registerIpcHandlers(
 	// `openscreen mcp` serves the same tools on stdio, from the CLI process.
 	return {
 		mcpController,
+		/** What the menu bar and the recording shortcuts act on (electron/fork/). */
+		forkServices: {
+			openSourceSelector,
+			systemPickerOwnsSources: macPickerOwnsSources,
+			selectScreen,
+			presets: stylePresets,
+			documents: aiEditionDocuments,
+			recordingsDirs: () => [getRecordingsDirInfo().path, DEFAULT_RECORDINGS_DIR],
+		},
 		mcpAppChannel: { deps: mcpToolDeps, runTool: mcpRunTool },
 		agentServices: {
 			mcpToolDeps,

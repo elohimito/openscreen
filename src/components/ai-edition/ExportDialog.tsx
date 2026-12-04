@@ -10,6 +10,7 @@ import { Download, FileVideo, FolderOpen, Loader2, Star } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 import { useScopedT } from "@/contexts/I18nContext";
+import { useExportDefaults } from "@/hooks/fork/useExportDefaults";
 import { prepareClickSound } from "@/lib/ai-edition/clickSound";
 import {
 	collectEffectiveClipDims,
@@ -38,6 +39,7 @@ import { gifPresetDims, gifSizeChoices } from "@/lib/exporter/gifSize";
 import { calculateMp4ExportSettings, wouldUpscale } from "@/lib/exporter/mp4ExportSettings";
 import { outputFrameCount } from "@/lib/exporter/outputFrameCount";
 import { exportFromLegacyEditor } from "@/lib/fork/brand/settings";
+import { loadUserPreferences } from "@/lib/userPreferences";
 import {
 	cancelExportNative,
 	exportGifNative,
@@ -167,8 +169,13 @@ export function ExportDialog({ open, onClose, document }: ExportDialogProps) {
 	// No usable GPU: the export still applies every effect (output is identical), it
 	// just runs on the software encoder and takes minutes instead of seconds.
 	const cpuCompositor = useIsCpuCompositor();
-	const [format, setFormat] = useState<ExportFormat>("mp4");
-	const [quality, setQuality] = useState<ExportQuality>("good");
+	// The starting choices come from Settings, Export.
+	const [format, setFormat] = useState<ExportFormat>(() => loadUserPreferences().exportFormat);
+	const [quality, setQuality] = useState<ExportQuality>(() => loadUserPreferences().exportQuality);
+	useExportDefaults((defaults) => {
+		setFormat(defaults.exportFormat);
+		setQuality(defaults.exportQuality);
+	});
 	const [fps, setFps] = useState<Mp4FrameRate>(60);
 	const [gifFrameRate, setGifFrameRate] = useState<GifFrameRate>(15);
 	const [gifSize, setGifSize] = useState<GifSizePreset>("medium");

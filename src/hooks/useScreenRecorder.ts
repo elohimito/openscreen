@@ -99,6 +99,8 @@ type UseScreenRecorderReturn = {
 	startRecordingImmediately: () => Promise<RecordingStartOutcome>;
 	togglePaused: () => void;
 	canPauseRecording: boolean;
+	/** The countdown before a take is on screen. */
+	countdownActive: boolean;
 	restartRecording: () => void;
 	cancelRecording: () => void;
 	microphoneEnabled: boolean;
@@ -2696,6 +2698,7 @@ export function useScreenRecorder(): UseScreenRecorderReturn {
 		startRecordingImmediately: () => startRecording(),
 		togglePaused,
 		canPauseRecording,
+		countdownActive,
 		restartRecording,
 		cancelRecording,
 		microphoneEnabled,
