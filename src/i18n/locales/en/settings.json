@@ -520,5 +520,17 @@
 			"left": "Left (px)",
 			"right": "Right (px)"
 		}
+	},
+	"edges": {
+		"title": "Window edges",
+		"help": "Trim black lines left by window capture. The recording file is not changed.",
+		"detect": "Detect black edges",
+		"working": "Reading frames…",
+		"preview": "Preview edges",
+		"trimmed": "Black edges trimmed.",
+		"none": "No black edges found.",
+		"cornersHidden": "Rounded window corners found. Corner roundness now hides them.",
+		"cornersNeedPadding": "Rounded window corners found. Add some padding so corner roundness can hide them.",
+		"failed": "Could not read the recording."
 	}
 }

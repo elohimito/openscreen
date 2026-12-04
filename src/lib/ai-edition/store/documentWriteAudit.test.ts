@@ -111,6 +111,11 @@ const WRITER_NAMES = {
 // ---------------------------------------------------------------------------
 
 const DECLARED: WritePath[] = [
+	// Fork: capture edge controls in the composition pane, and the capture preferences applied to
+	// a recording just imported.
+	w("src/components/fork/EdgeSection.tsx", "write", "save", "gesture"),
+	w("src/lib/fork/edges/index.ts", "applyCapturePreferencesToNewRecording", "save", "automatic"),
+
 	// Dropping the legacy auto-caption annotations is a button in the captions pane.
 	w(
 		"src/components/ai-edition/CaptionsPane.tsx",

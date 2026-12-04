@@ -520,5 +520,17 @@
 			"left": "Izquierda (px)",
 			"right": "Derecha (px)"
 		}
+	},
+	"edges": {
+		"title": "Bordes de la ventana",
+		"help": "Recorta las líneas negras que deja la captura de ventana. El archivo grabado no cambia.",
+		"detect": "Detectar bordes negros",
+		"working": "Leyendo fotogramas…",
+		"preview": "Ver bordes",
+		"trimmed": "Bordes negros recortados.",
+		"none": "No se encontraron bordes negros.",
+		"cornersHidden": "Se hallaron esquinas redondeadas. El redondeo ahora las oculta.",
+		"cornersNeedPadding": "Se hallaron esquinas redondeadas. Añade margen para que el redondeo pueda ocultarlas.",
+		"failed": "No se pudo leer la grabación."
 	}
 }

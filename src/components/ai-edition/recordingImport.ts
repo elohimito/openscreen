@@ -29,6 +29,7 @@ import {
 	collectAutoZoomSuggestionsForLatestDocument,
 } from "@/lib/ai-edition/timeline/apply-auto-zooms";
 import { zoomFromLegacyEditor } from "@/lib/fork/brand/settings";
+import { applyCapturePreferencesToNewRecording } from "@/lib/fork/edges";
 import type { RecordingSession } from "@/lib/recordingSession";
 import { nativeBridgeClient } from "@/native/client";
 
@@ -429,6 +430,8 @@ export async function importPendingRecording(
 		if (latest) {
 			await maybeSaveFreshRecordingAutoZooms(latest);
 		}
+		// Fork: not awaited, so reading the frames never holds the editor back.
+		void applyCapturePreferencesToNewRecording(screenPath);
 		if (warning) {
 			onWarning?.(warning);
 		}

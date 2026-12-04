@@ -520,5 +520,17 @@
 			"left": "左 (px)",
 			"right": "右 (px)"
 		}
+	},
+	"edges": {
+		"title": "窗口边缘",
+		"help": "裁掉窗口录制留下的黑线。录制文件不会改动。",
+		"detect": "检测黑边",
+		"working": "正在读取画面…",
+		"preview": "预览边缘",
+		"trimmed": "已裁掉黑边。",
+		"none": "未发现黑边。",
+		"cornersHidden": "发现窗口圆角。圆角设置现在会遮住它们。",
+		"cornersNeedPadding": "发现窗口圆角。请增加边距，让圆角设置能遮住它们。",
+		"failed": "无法读取录制内容。"
 	}
 }

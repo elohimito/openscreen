@@ -520,5 +520,17 @@
 			"left": "左 (px)",
 			"right": "右 (px)"
 		}
+	},
+	"edges": {
+		"title": "視窗邊緣",
+		"help": "裁掉視窗擷取留下的黑線。錄影檔案不會變更。",
+		"detect": "偵測黑邊",
+		"working": "正在讀取畫面…",
+		"preview": "預覽邊緣",
+		"trimmed": "已裁掉黑邊。",
+		"none": "未發現黑邊。",
+		"cornersHidden": "發現視窗圓角。圓角設定現在會遮住它們。",
+		"cornersNeedPadding": "發現視窗圓角。請增加邊距，讓圓角設定能遮住它們。",
+		"failed": "無法讀取錄影。"
 	}
 }

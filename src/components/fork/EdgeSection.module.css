@@ -1,0 +1,31 @@
+.inset {
+	margin: 0 var(--sp-4) 10px;
+}
+.actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px;
+	margin: 0 var(--sp-4) 10px;
+}
+.insets,
+.patches {
+	display: grid;
+	grid-template-columns: repeat(4, minmax(0, 1fr));
+	gap: 6px;
+	margin: 0 var(--sp-4) 10px;
+	font: 400 12px var(--font-body);
+	color: var(--muted);
+}
+.insets input {
+	width: 100%;
+}
+.patches figure {
+	margin: 0;
+	text-align: center;
+}
+.patches img {
+	width: 100%;
+	border: 1px solid var(--border-hi);
+	border-radius: 6px;
+	image-rendering: pixelated;
+}

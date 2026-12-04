@@ -156,6 +156,7 @@ import { wallpaperAcceptsMotion } from "@/native/sceneDescription";
 import { ASPECT_RATIO_PRESETS, type AspectRatio } from "@/utils/aspectRatioUtils";
 import { useClickSound } from "../../hooks/useClickSound";
 import { useCanSegmentCamera } from "../../native/hooks/useSegmentationSupport";
+import { EdgeSection } from "../fork/EdgeSection";
 import { GradientEditor } from "../fork/GradientEditor";
 import { CaptionsPane } from "./CaptionsPane";
 import { ColorField } from "./ColorField";
@@ -2447,6 +2448,7 @@ export function VideoEffectsPane() {
 			helpText={`${ts("background.help")} ${ts("effects.help")}`}
 		>
 			<BackgroundSection />
+			<EdgeSection />
 			{/* #84, "how do I turn the background off", has no button of its own: Padding at 0
 			    under Auto or an Original format frames the recording alone, and without a frame
 			    the corners go square with it (see `roundnessFrac`). A "Fit" action did the same

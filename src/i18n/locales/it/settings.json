@@ -520,5 +520,17 @@
 			"left": "Sinistra (px)",
 			"right": "Destra (px)"
 		}
+	},
+	"edges": {
+		"title": "Bordi della finestra",
+		"help": "Rifila le linee nere lasciate dall’acquisizione della finestra. Il file registrato non cambia.",
+		"detect": "Rileva bordi neri",
+		"working": "Lettura dei fotogrammi…",
+		"preview": "Anteprima bordi",
+		"trimmed": "Bordi neri rifilati.",
+		"none": "Nessun bordo nero trovato.",
+		"cornersHidden": "Trovati angoli arrotondati. L’arrotondamento ora li nasconde.",
+		"cornersNeedPadding": "Trovati angoli arrotondati. Aggiungi margine perché l’arrotondamento possa nasconderli.",
+		"failed": "Impossibile leggere la registrazione."
 	}
 }

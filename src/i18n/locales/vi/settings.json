@@ -520,5 +520,17 @@
 			"left": "Trái (px)",
 			"right": "Phải (px)"
 		}
+	},
+	"edges": {
+		"title": "Viền cửa sổ",
+		"help": "Cắt các vạch đen do ghi cửa sổ để lại. Tệp ghi không thay đổi.",
+		"detect": "Phát hiện viền đen",
+		"working": "Đang đọc khung hình…",
+		"preview": "Xem trước viền",
+		"trimmed": "Đã cắt viền đen.",
+		"none": "Không thấy viền đen.",
+		"cornersHidden": "Đã thấy góc cửa sổ bo tròn. Độ bo góc hiện che chúng.",
+		"cornersNeedPadding": "Đã thấy góc cửa sổ bo tròn. Thêm lề để độ bo góc che được chúng.",
+		"failed": "Không đọc được bản ghi."
 	}
 }

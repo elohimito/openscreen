@@ -520,5 +520,17 @@
 			"left": "Gauche (px)",
 			"right": "Droite (px)"
 		}
+	},
+	"edges": {
+		"title": "Bords de fenêtre",
+		"help": "Rogne les lignes noires laissées par la capture de fenêtre. Le fichier enregistré reste intact.",
+		"detect": "Détecter les bords noirs",
+		"working": "Lecture des images…",
+		"preview": "Aperçu des bords",
+		"trimmed": "Bords noirs rognés.",
+		"none": "Aucun bord noir trouvé.",
+		"cornersHidden": "Coins de fenêtre arrondis détectés. L’arrondi les masque désormais.",
+		"cornersNeedPadding": "Coins de fenêtre arrondis détectés. Ajoutez une marge pour que l’arrondi puisse les masquer.",
+		"failed": "Impossible de lire l’enregistrement."
 	}
 }

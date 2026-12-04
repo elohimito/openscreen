@@ -520,5 +520,17 @@
 			"left": "Esquerda (px)",
 			"right": "Direita (px)"
 		}
+	},
+	"edges": {
+		"title": "Bordas da janela",
+		"help": "Apara linhas pretas deixadas pela captura de janela. O arquivo gravado não muda.",
+		"detect": "Detectar bordas pretas",
+		"working": "Lendo quadros…",
+		"preview": "Ver bordas",
+		"trimmed": "Bordas pretas aparadas.",
+		"none": "Nenhuma borda preta encontrada.",
+		"cornersHidden": "Cantos arredondados encontrados. O arredondamento agora os esconde.",
+		"cornersNeedPadding": "Cantos arredondados encontrados. Adicione margem para o arredondamento escondê-los.",
+		"failed": "Não foi possível ler a gravação."
 	}
 }

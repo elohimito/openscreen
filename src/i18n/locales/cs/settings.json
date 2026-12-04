@@ -520,5 +520,17 @@
 			"left": "Vlevo (px)",
 			"right": "Vpravo (px)"
 		}
+	},
+	"edges": {
+		"title": "Okraje okna",
+		"help": "Ořízne černé linky po záznamu okna. Soubor nahrávky se nemění.",
+		"detect": "Najít černé okraje",
+		"working": "Čtení snímků…",
+		"preview": "Náhled okrajů",
+		"trimmed": "Černé okraje oříznuty.",
+		"none": "Žádné černé okraje nenalezeny.",
+		"cornersHidden": "Nalezeny zaoblené rohy okna. Zaoblení rohů je nyní skrývá.",
+		"cornersNeedPadding": "Nalezeny zaoblené rohy okna. Přidejte odsazení, aby je zaoblení mohlo skrýt.",
+		"failed": "Nahrávku se nepodařilo přečíst."
 	}
 }
