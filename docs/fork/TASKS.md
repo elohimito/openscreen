@@ -33,7 +33,8 @@ Last updated 2026-12-04. Target machine: Apple M1 Max, arm64.
 | `scripts/fork/edge-probe.swift` on the target Mac | transparent corners, 8 to 10 px diagonal; no black column or row at five sizes |
 | GitHub setup | done 2026-12-04: default branch `custom`, Issues on, Actions may create pull requests, only the three `fork-*` workflows active |
 | Upstream sync run on GitHub | passed; no new upstream commits, so no pull request and no merge check |
-| `npm run test:swift:mac` | **not run**: needs full Xcode (`no such module 'XCTest'`) |
+| `npm run test:swift:mac` locally | not run: needs full Xcode (`no such module 'XCTest'`) |
+| Fork CI on GitHub, run 47413677978 | pass: typecheck, lint, i18n and unit tests; macOS Swift tests and app build (second attempt; the first never got a runner) |
 
 ## Pending: needs a person at the Mac
 
