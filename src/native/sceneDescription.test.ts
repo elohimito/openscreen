@@ -297,9 +297,9 @@ describe("buildSceneDescription.background motion", () => {
 	it("never moves a colour, or a string the compositor cannot load as an image", () => {
 		const colour = makeDoc({ legacyEditor: { wallpaper: "#123456", wallpaperMotion: "drift" } });
 		expect(buildSceneDescription(colour).background).toEqual({ kind: "color", color: "#123456" });
-		const radial = "radial-gradient(#fff, #000)";
-		const doc = makeDoc({ legacyEditor: { wallpaper: radial, wallpaperMotion: "drift" } });
-		expect(buildSceneDescription(doc).background).toEqual({ kind: "image", path: radial });
+		const conic = "conic-gradient(#fff, #000)";
+		const doc = makeDoc({ legacyEditor: { wallpaper: conic, wallpaperMotion: "drift" } });
+		expect(buildSceneDescription(doc).background).toEqual({ kind: "image", path: conic });
 	});
 
 	it("enables the control exactly for the wallpapers the compositor animates", () => {
@@ -307,8 +307,10 @@ describe("buildSceneDescription.background motion", () => {
 		expect(wallpaperAcceptsMotion("/wallpapers/wallpaper1.jpg")).toBe(true);
 		expect(wallpaperAcceptsMotion("data:image/png;base64,AAAA")).toBe(true);
 		expect(wallpaperAcceptsMotion("#123456")).toBe(false);
+		// Painted into an image (src/lib/fork/gradient), which the compositor can move.
+		expect(wallpaperAcceptsMotion("radial-gradient(#fff, #000)")).toBe(true);
 		// Drawn by the web preview only; the compositor gets it as an image path it cannot load.
-		expect(wallpaperAcceptsMotion("radial-gradient(#fff, #000)")).toBe(false);
+		expect(wallpaperAcceptsMotion("conic-gradient(#fff, #000)")).toBe(false);
 	});
 });
 

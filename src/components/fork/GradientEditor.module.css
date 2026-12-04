@@ -1,0 +1,119 @@
+/* Layout only: fields, buttons and sliders come from the editor shell's own classes, and every
+   colour is a design token, so both themes follow. */
+.root,
+.inset {
+	margin: 0 var(--sp-4) 10px;
+}
+.editor {
+	padding-top: 2px;
+}
+.preview {
+	height: 56px;
+	margin: 0 var(--sp-4) 10px;
+	border: 1px solid var(--border);
+	border-radius: var(--r-md);
+}
+.stops,
+.saved {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+	margin: 0 var(--sp-4) 10px;
+	padding: 0;
+	list-style: none;
+}
+.stop,
+.savedRow,
+.renameForm,
+.line {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	min-width: 0;
+}
+.line {
+	margin: 0 var(--sp-4) 10px;
+}
+.renameForm,
+.grow {
+	flex: 1;
+	min-width: 0;
+}
+.hex {
+	flex: 1;
+	min-width: 0;
+	font-family: var(--font-mono);
+}
+.hex[aria-invalid="true"],
+.grow[aria-invalid="true"] {
+	border-color: var(--danger);
+}
+.position {
+	width: 60px;
+}
+.unit {
+	font: 400 12px var(--font-body);
+	color: var(--muted);
+}
+.iconButton {
+	display: inline-grid;
+	place-items: center;
+	flex: none;
+	width: 28px;
+	height: 28px;
+	padding: 0;
+	border: 0;
+	border-radius: var(--r-md);
+	background: transparent;
+	color: var(--muted);
+	cursor: pointer;
+}
+.iconButton:hover:not(:disabled) {
+	background: color-mix(in oklab, var(--fg) 8%, transparent);
+	color: var(--fg);
+}
+.iconButton:disabled {
+	opacity: 0.4;
+	cursor: default;
+}
+.apply {
+	display: flex;
+	flex: 1;
+	align-items: center;
+	gap: 8px;
+	min-width: 0;
+	padding: 4px;
+	border: 1px solid transparent;
+	border-radius: var(--r-md);
+	background: transparent;
+	color: var(--fg);
+	font: 500 13px var(--font-body);
+	text-align: left;
+	cursor: pointer;
+}
+.apply:hover:not(:disabled) {
+	background: color-mix(in oklab, var(--fg) 6%, transparent);
+}
+.active {
+	border-color: var(--brand);
+}
+.swatch {
+	flex: none;
+	width: 34px;
+	height: 24px;
+	border: 1px solid var(--border);
+	border-radius: 6px;
+}
+.name {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+.danger {
+	color: var(--danger);
+}
+.error {
+	margin: -4px var(--sp-4) 10px;
+	font: 400 12px/1.5 var(--font-body);
+	color: var(--danger);
+}

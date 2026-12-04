@@ -71,6 +71,7 @@ import {
 } from "@/lib/compositeLayout";
 import type { CursorKind } from "@/lib/cursor/cursorThemes";
 import { parseCssGradient, resolveLinearGradientAngle } from "@/lib/exporter/gradientParser";
+import { rasterWallpaper } from "@/lib/fork/gradient/raster";
 import { LAYOUT_TRANSITION_SECONDS, type LayoutPreset } from "@/lib/layoutTypes";
 import type { FrameTheme, RecordingFrame, WebcamAnchor } from "@/lib/projectDefaults";
 import { resolveTextFontFamily } from "@/lib/textFonts";
@@ -650,7 +651,12 @@ export interface SceneWebcamEffect {
 }
 
 /** Parse the settings wallpaper string into the discriminated SceneBackground union. */
-function parseWallpaper(wallpaper: string) {
+function parseWallpaper(wallpaper: string, aspect = 16 / 9) {
+	// Radial and many-stop gradients travel as a painted image (src/lib/fork/gradient).
+	const painted = rasterWallpaper(wallpaper, aspect);
+	if (painted) {
+		return { kind: "image", path: painted } as const;
+	}
 	if (wallpaper.startsWith("#")) {
 		return { kind: "color", color: wallpaper } as const;
 	}
@@ -681,13 +687,19 @@ function parseWallpaper(wallpaper: string) {
  */
 export function wallpaperAcceptsMotion(wallpaper: string): boolean {
 	return (
-		parseWallpaper(wallpaper).kind === "gradient" || classifyWallpaper(wallpaper).kind === "image"
+		parseWallpaper(wallpaper).kind === "gradient" ||
+		classifyWallpaper(wallpaper).kind === "image" ||
+		rasterWallpaper(wallpaper, 16 / 9) !== null
 	);
 }
 
 /** The screen background with the chosen motion attached, when there is one to attach. */
-function sceneBackground(wallpaper: string, motion: WallpaperMotion): SceneBackground {
-	const background = parseWallpaper(wallpaper);
+function sceneBackground(
+	wallpaper: string,
+	motion: WallpaperMotion,
+	aspect: number,
+): SceneBackground {
+	const background = parseWallpaper(wallpaper, aspect);
 	if (motion === "none" || background.kind === "color" || !wallpaperAcceptsMotion(wallpaper)) {
 		return background;
 	}
@@ -1569,7 +1581,11 @@ export function buildSceneDescription(
 		},
 		audioTracks,
 		...(clickSound ? { clickSound } : {}),
-		background: sceneBackground(settings.wallpaper, settings.wallpaperMotion),
+		background: sceneBackground(
+			settings.wallpaper,
+			settings.wallpaperMotion,
+			outputDims.width / outputDims.height,
+		),
 		zoomRegions: projectedZoomRegions.map((region) => ({
 			id: region.id,
 			startSec: region.startMs / 1000,
@@ -1736,7 +1752,10 @@ export function buildSceneDescription(
 					webcamEffect: {
 						mode: settings.webcamBackgroundMode,
 						blurIntensity: settings.webcamBlurIntensity,
-						background: parseWallpaper(settings.webcamWallpaper),
+						background: parseWallpaper(
+							settings.webcamWallpaper,
+							outputDims.width / outputDims.height,
+						),
 					},
 				}
 			: {}),

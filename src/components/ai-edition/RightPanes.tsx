@@ -156,6 +156,7 @@ import { wallpaperAcceptsMotion } from "@/native/sceneDescription";
 import { ASPECT_RATIO_PRESETS, type AspectRatio } from "@/utils/aspectRatioUtils";
 import { useClickSound } from "../../hooks/useClickSound";
 import { useCanSegmentCamera } from "../../native/hooks/useSegmentationSupport";
+import { GradientEditor } from "../fork/GradientEditor";
 import { CaptionsPane } from "./CaptionsPane";
 import { ColorField } from "./ColorField";
 import { insertionsEnabled } from "./insertionsEnabled";
@@ -726,6 +727,13 @@ export function WallpaperPicker({
 							setPicked(hex);
 							live(oneColorGradient(hex));
 						}}
+						onCommit={commit}
+					/>
+					<GradientEditor
+						value={value}
+						disabled={!hasDocument}
+						onChange={onChange}
+						onLiveChange={live}
 						onCommit={commit}
 					/>
 				</>
