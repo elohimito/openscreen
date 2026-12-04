@@ -8,5 +8,7 @@
 	// OpenScreen and this build never share settings or replace one another.
 	"extraMetadata": { "name": "openscreen-custom", "productName": "OpenScreen Custom" },
 	// No publish provider: no app-update.yml, so electron-updater has nothing to read.
-	"publish": null
+	"publish": null,
+	// Upstream's hook writes the auto-updater feed; this build must not have one.
+	"afterPack": "scripts/fork/after-pack.cjs"
 }
