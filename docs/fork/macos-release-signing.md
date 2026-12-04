@@ -87,9 +87,9 @@ Always pass the bundle id. `tccutil reset ScreenCapture` alone resets every app.
 
 ## Limits of these builds
 
-- **No automatic updates.** To update, run the workflow again and replace the app. The code still
-  checks upstream's releases for newer versions, so if the app offers an update, ignore it: what it
-  points to is upstream's app, without your customizations.
+- **No automatic updates.** The fork's builds report the install channel `fork`
+  (`electron/install-channel.ts`) and carry no update feed, so the app neither checks for nor
+  offers upstream releases. To update, merge the upstream sync PR, build again and replace the app.
 - Intel builds have no camera background effects (no ONNX Runtime is published for Intel Macs).
 - The speech-to-text model is downloaded on first use.
 
