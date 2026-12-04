@@ -134,3 +134,26 @@
 	border-top: 1px solid #e5e7eb;
 	margin: 2em 0;
 }
+
+/* Dark theme. The teleprompter is only ever on screen: the window is excluded from capture. */
+.dark .tiptap {
+	color: var(--fg);
+	caret-color: var(--fg);
+}
+
+.dark .tiptap code {
+	background-color: #2e2a4a;
+	color: var(--fg);
+}
+
+.dark .tiptap pre {
+	background: #05070a;
+}
+
+.dark .tiptap blockquote {
+	border-left-color: var(--border-hi);
+}
+
+.dark .tiptap hr {
+	border-top-color: var(--border);
+}

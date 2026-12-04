@@ -178,6 +178,76 @@
 	--elev-card-soft: 0 1px 2px rgba(15, 23, 42, 0.03);
 	--elev-pop: 0 8px 24px -8px rgba(15, 23, 42, 0.10), 0 2px 4px rgba(15, 23, 42, 0.04);
 
+
+	/* Chrome outside the editor shell: the recording HUD, the source selector, the
+	   permissions window and tooltips. Text values are checked for contrast in
+	   src/lib/fork/contrast.test.ts. Never used for anything that ends up in a recording. */
+	--hud-scheme: light;
+	--hud-bg: #ffffff;
+	--hud-border: #d3dbe4;
+	--hud-surface: #ffffff;
+	--hud-surface-border: #d3dbe4;
+	--hud-fg: #0f172a;
+	--hud-fg-strong: #020617;
+	--hud-text: rgba(15, 23, 42, 0.84);
+	--hud-text-soft: rgba(15, 23, 42, 0.74);
+	--hud-text-faint: rgba(15, 23, 42, 0.7);
+	--hud-text-disabled: rgba(15, 23, 42, 0.42);
+	--hud-icon: #556274;
+	--hud-icon-aux: #475569;
+	--hud-icon-muted: #64748b;
+	--hud-icon-disabled: #94a3b8;
+	--hud-accent: #047857;
+	--hud-danger: #b91c1c;
+	--hud-warn: #b45309;
+	--hud-update: #1d4ed8;
+	--hud-update-hover: #1e40af;
+	--hud-hover: rgba(15, 23, 42, 0.07);
+	--hud-line: rgba(15, 23, 42, 0.1);
+	--hud-segment: rgba(15, 23, 42, 0.12);
+	--hud-well: #e2e8f0;
+	--hud-scroll-track: rgba(15, 23, 42, 0.05);
+	--hud-scroll-thumb: rgba(15, 23, 42, 0.3);
+	--hud-scroll-thumb-end: rgba(15, 23, 42, 0.24);
+	--hud-scroll-thumb-hover: rgba(15, 23, 42, 0.45);
+	--hud-scroll-thumb-line: rgba(15, 23, 42, 0.12);
+	--hud-shadow-bar: 0 2px 6px -2px rgba(15, 23, 42, 0.2);
+	--hud-shadow-pop: 0 20px 44px -14px rgba(15, 23, 42, 0.25), 0 4px 12px rgba(15, 23, 42, 0.12);
+
+	--picker-bg: #ffffff;
+	--picker-border: #cbd5e1;
+	--picker-card: #f8fafc;
+	--picker-card-border: #d3dbe4;
+	--picker-well: #e2e8f0;
+	--picker-badge: #e2e8f0;
+	--picker-divider: #e2e8f0;
+	--picker-scroll-hover: #94a3b8;
+
+	--perm-bg: #eaeef3;
+	--perm-card: #ffffff;
+	--perm-border: #d3dbe4;
+	--perm-chip: #e9eef4;
+	--perm-fg: #0f172a;
+	--perm-muted: #475569;
+	--perm-detail: #334155;
+	--perm-button: #e2e8f0;
+	--perm-button-hover: #cbd5e1;
+
+	--tooltip-bg: #ffffff;
+	--tooltip-fg: #0f172a;
+	--tooltip-border: #cbd5e1;
+	--tooltip-chip-bg: #f1f5f9;
+	--tooltip-chip-border: #cbd5e1;
+	--tooltip-chip-fg: #334155;
+
+	--meter-off: #cbd5e1;
+	--range-thumb: #ffffff;
+	--range-thumb-border: #64748b;
+	--range-thumb-shadow: rgba(15, 23, 42, 0.25);
+
+	/* error text on a plain surface; --danger is a fill and too light for small text */
+	--danger-text: #b91c1c;
+
 	--focus-ring: 0 0 0 3px rgba(16, 185, 129, 0.18);
 
 	--motion-fast: 120ms;
@@ -273,4 +343,69 @@
 	--elev-card-soft: 0 1px 2px rgba(0, 0, 0, 0.30);
 	--elev-pop: 0 8px 24px -8px rgba(0, 0, 0, 0.60);
 	--focus-ring: 0 0 0 3px rgba(16, 185, 129, 0.30);
+
+	--hud-scheme: dark;
+	--hud-bg: #14171c;
+	--hud-border: #242932;
+	--hud-surface: #1a1e25;
+	--hud-surface-border: rgba(255, 255, 255, 0.1);
+	--hud-fg: #f5f7fa;
+	--hud-fg-strong: #ffffff;
+	--hud-text: rgba(255, 255, 255, 0.74);
+	--hud-text-soft: rgba(255, 255, 255, 0.6);
+	--hud-text-faint: rgba(255, 255, 255, 0.55);
+	--hud-text-disabled: rgba(255, 255, 255, 0.35);
+	--hud-icon: #828c99;
+	--hud-icon-aux: #9aa3ae;
+	--hud-icon-muted: #5c6672;
+	--hud-icon-disabled: #565f6b;
+	--hud-accent: #10b981;
+	--hud-danger: #f87171;
+	--hud-warn: #fbbf24;
+	--hud-update: #60a5fa;
+	--hud-update-hover: #93c5fd;
+	--hud-hover: rgba(255, 255, 255, 0.08);
+	--hud-line: rgba(255, 255, 255, 0.06);
+	--hud-segment: rgba(255, 255, 255, 0.1);
+	--hud-well: #0d1014;
+	--hud-scroll-track: rgba(255, 255, 255, 0.04);
+	--hud-scroll-thumb: rgba(255, 255, 255, 0.35);
+	--hud-scroll-thumb-end: rgba(255, 255, 255, 0.2);
+	--hud-scroll-thumb-hover: rgba(255, 255, 255, 0.5);
+	--hud-scroll-thumb-line: rgba(255, 255, 255, 0.15);
+	--hud-shadow-bar: 0 2px 6px -2px rgba(0, 0, 0, 0.35);
+	--hud-shadow-pop: 0 20px 44px -14px rgba(0, 0, 0, 0.6), 0 4px 12px rgba(0, 0, 0, 0.4);
+
+	--picker-bg: #14171c;
+	--picker-border: #333a45;
+	--picker-card: #0f1216;
+	--picker-card-border: #242932;
+	--picker-well: #0a0c10;
+	--picker-badge: #232830;
+	--picker-divider: #191d24;
+	--picker-scroll-hover: #3a4150;
+
+	--perm-bg: #0b0c0f;
+	--perm-card: #121419;
+	--perm-border: #20232a;
+	--perm-chip: #1c1f26;
+	--perm-fg: #ffffff;
+	--perm-muted: #8b93a1;
+	--perm-detail: #a9b0bc;
+	--perm-button: #1f232b;
+	--perm-button-hover: #2a2f39;
+
+	--tooltip-bg: rgba(0, 0, 0, 0.85);
+	--tooltip-fg: rgba(255, 255, 255, 0.95);
+	--tooltip-border: rgba(255, 255, 255, 0.1);
+	--tooltip-chip-bg: rgba(255, 255, 255, 0.1);
+	--tooltip-chip-border: rgba(255, 255, 255, 0.15);
+	--tooltip-chip-fg: rgba(255, 255, 255, 0.8);
+
+	--meter-off: #334155;
+	--range-thumb: #ffffff;
+	--range-thumb-border: #ffffff;
+	--range-thumb-shadow: rgba(255, 255, 255, 0.32);
+
+	--danger-text: #f87171;
 }

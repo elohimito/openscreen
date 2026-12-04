@@ -1335,7 +1335,7 @@ export function LaunchWindow({ isCompactHud = false }: { isCompactHud?: boolean 
 					<div className="text-[14px] font-semibold text-amber-300">
 						{tCommon("presenterOverlay.interruptedTitle")}
 					</div>
-					<div className="mt-1 text-[12.5px] leading-relaxed text-white/75">
+					<div className="mt-1 text-[12.5px] leading-relaxed text-[var(--hud-text)]">
 						{tCommon("presenterOverlay.interruptedDescription")}
 					</div>
 				</div>

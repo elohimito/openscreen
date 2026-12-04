@@ -46,9 +46,9 @@
 	pointer-events: auto;
 	display: flex;
 	border-radius: 17px;
-	border: 1px solid #242932;
-	background: #14171c;
-	box-shadow: 0 2px 6px -2px rgba(0, 0, 0, 0.35);
+	border: 1px solid var(--hud-border);
+	background: var(--hud-bg);
+	box-shadow: var(--hud-shadow-bar);
 	backdrop-filter: blur(24px) saturate(140%);
 }
 
@@ -75,9 +75,10 @@
 .hudModal,
 .hudNotice {
 	border-radius: 15px;
-	border: 1px solid rgba(255, 255, 255, 0.1);
-	background: #1a1e25;
-	box-shadow: 0 20px 44px -14px rgba(0, 0, 0, 0.6), 0 4px 12px rgba(0, 0, 0, 0.4);
+	border: 1px solid var(--hud-surface-border);
+	background: var(--hud-surface);
+	box-shadow: var(--hud-shadow-pop);
+	color-scheme: var(--hud-scheme);
 }
 
 /* Shared shell for every floating HUD menu (language list, device pickers), so
@@ -106,18 +107,18 @@
 }
 
 .hudScrollbar::-webkit-scrollbar-track {
-	background: rgba(255, 255, 255, 0.04);
+	background: var(--hud-scroll-track);
 	border-radius: 999px;
 }
 
 .hudScrollbar::-webkit-scrollbar-thumb {
-	background: linear-gradient(180deg, rgba(255, 255, 255, 0.35), rgba(255, 255, 255, 0.2));
+	background: linear-gradient(180deg, var(--hud-scroll-thumb), var(--hud-scroll-thumb-end));
 	border-radius: 999px;
-	border: 1px solid rgba(255, 255, 255, 0.15);
+	border: 1px solid var(--hud-scroll-thumb-line);
 }
 
 .hudScrollbar::-webkit-scrollbar-thumb:hover {
-	background: linear-gradient(180deg, rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0.3));
+	background: linear-gradient(180deg, var(--hud-scroll-thumb-hover), var(--hud-scroll-thumb));
 }
 
 /* The mic and camera toggles plus the gear that configures them read as one
@@ -130,7 +131,7 @@
 	margin: 0 1px;
 	padding: 2px;
 	border-radius: 12px;
-	box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+	box-shadow: inset 0 0 0 1px var(--hud-line);
 }
 
 .hudControlGroupVertical {
@@ -183,7 +184,7 @@
 .hudModalTitle {
 	font-size: 14px;
 	font-weight: 600;
-	color: #f5f7fa;
+	color: var(--hud-fg);
 }
 
 .hudModalClose {
@@ -195,20 +196,20 @@
 	border: 0;
 	border-radius: 10px;
 	background: transparent;
-	color: rgba(255, 255, 255, 0.55);
+	color: var(--hud-text-faint);
 	cursor: pointer;
 	transition: background-color 120ms ease, color 120ms ease;
 }
 
 .hudModalClose:hover {
-	background: rgba(255, 255, 255, 0.08);
-	color: #ffffff;
+	background: var(--hud-hover);
+	color: var(--hud-fg-strong);
 }
 
 .hudModalEmpty {
 	padding: 8px 10px;
 	font-size: 12px;
-	color: rgba(255, 255, 255, 0.6);
+	color: var(--hud-text-soft);
 }
 
 .hudModalMeterRow {
@@ -220,14 +221,14 @@
 
 .hudModalMeterLabel {
 	font-size: 12px;
-	color: rgba(255, 255, 255, 0.6);
+	color: var(--hud-text-soft);
 	white-space: nowrap;
 }
 
 .hudModalHint {
 	padding: 0 10px 6px;
 	font-size: 12px;
-	color: rgba(255, 255, 255, 0.6);
+	color: var(--hud-text-soft);
 }
 
 /* About block at the foot of the settings panel: version on the left, the update check on
@@ -243,7 +244,7 @@
 .hudModalVersion {
 	font-family: var(--font-mono, ui-monospace, monospace);
 	font-size: 12px;
-	color: rgba(255, 255, 255, 0.6);
+	color: var(--hud-text-soft);
 }
 
 .hudModalAboutAction {
@@ -252,20 +253,20 @@
 	padding: 0.3rem 0.5rem;
 	background: transparent;
 	font-size: 12.5px;
-	color: rgba(255, 255, 255, 0.72);
+	color: var(--hud-text);
 	cursor: pointer;
 	transition: background-color 120ms ease, color 120ms ease;
 }
 
 .hudModalAboutAction:hover:not(:disabled),
 .hudModalAboutAction:focus-visible:not(:disabled) {
-	background: rgba(255, 255, 255, 0.075);
-	color: #ffffff;
+	background: var(--hud-hover);
+	color: var(--hud-fg-strong);
 	outline: none;
 }
 
 .hudModalAboutAction:disabled {
-	color: rgba(255, 255, 255, 0.35);
+	color: var(--hud-text-disabled);
 	cursor: default;
 }
 
@@ -281,7 +282,7 @@
 	flex: 1;
 	height: 100%;
 	border-radius: 1px;
-	background: rgba(255, 255, 255, 0.1);
+	background: var(--hud-segment);
 	transition: background-color 60ms linear;
 }
 
@@ -297,7 +298,7 @@
 	align-items: center;
 	justify-content: center;
 	border-radius: 10px;
-	background: #0d1014;
+	background: var(--hud-well);
 	object-fit: cover;
 	/* The preview is a mirror of the user, so flip it like every other self-view. */
 	transform: scaleX(-1);
@@ -305,7 +306,7 @@
 
 .cameraPreviewFallback {
 	font-size: 12px;
-	color: rgba(255, 255, 255, 0.6);
+	color: var(--hud-text-soft);
 	transform: scaleX(-1);
 }
 
@@ -360,7 +361,7 @@
 	padding: 7px 10px;
 	border-radius: 0.45rem;
 	font-size: 13px;
-	color: rgba(255, 255, 255, 0.72);
+	color: var(--hud-text);
 	background: transparent;
 	border: 0;
 	cursor: pointer;
@@ -369,14 +370,14 @@
 
 .languageMenuItem:hover,
 .languageMenuItem:focus-visible {
-	background: rgba(255, 255, 255, 0.075);
-	color: #ffffff;
+	background: var(--hud-hover);
+	color: var(--hud-fg-strong);
 	outline: none;
 }
 
 .languageMenuItemActive {
 	background: rgba(16, 185, 129, 0.14);
-	color: #ffffff;
+	color: var(--hud-fg-strong);
 }
 
 /* The popovers' own buttons: a mint ring for keyboard focus, like the bar's. Inset,
@@ -393,13 +394,13 @@
 .hudMenuSectionLabel {
 	padding: 6px 10px 4px;
 	font: 600 12px/1.3 var(--font-body);
-	color: rgba(255, 255, 255, 0.6);
+	color: var(--hud-text-soft);
 }
 
 /* Thin separators between HUD toolbar control groups. */
 .hudDivider {
 	flex-shrink: 0;
-	background: rgba(255, 255, 255, 0.1);
+	background: var(--hud-segment);
 }
 .hudDividerHorizontal {
 	width: 1px;
