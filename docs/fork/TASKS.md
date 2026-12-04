@@ -30,6 +30,7 @@ Last updated 2026-12-04. Target machine: Apple M1 Max, arm64.
 | Packaged export, radial three-stop gradient | renders; padding as set |
 | Packaged app, driven over the DevTools protocol with a temporary profile | default preset applied to a new project; gradient editor opens with the preset's stops and angle; Brand Presets menu; live light and dark; Settings General |
 | Packaged app, edge detection on synthetic video with a 2 px black right column | 2 px found beside white and beside saturated blue; source file unchanged |
+| `scripts/fork/edge-probe.swift` on the target Mac | transparent corners, 8 to 10 px diagonal; no black column or row at five sizes |
 | `npm run test:swift:mac` | **not run**: needs full Xcode (`no such module 'XCTest'`) |
 
 ## Pending: needs a person at the Mac
@@ -37,7 +38,7 @@ Last updated 2026-12-04. Target machine: Apple M1 Max, arm64.
 - [ ] Grant Screen Recording, Accessibility and Microphone to "OpenScreen Custom".
 - [ ] Record a Chrome window; check edges, cursor size, auto zoom, then preview and export.
 - [ ] Add a zoom and an annotation on an edge-corrected take and compare preview with export.
-- [ ] Run the edge probe: [capture-edges.md](capture-edges.md).
+- [ ] If a Chrome recording still shows a right-edge line, keep the file so it can be measured.
 - [ ] The 13 menu bar, lifecycle, shortcut and appearance steps in [macos-integration.md](macos-integration.md).
 - [ ] Set "Rife App Tutorials" as the default for new recordings, if wanted.
 - [ ] GitHub setup in [upstream-sync.md](upstream-sync.md): default branch, Issues, Actions, upstream workflows off.
@@ -45,7 +46,8 @@ Last updated 2026-12-04. Target machine: Apple M1 Max, arm64.
 
 ## Known issues
 
-- The black-edge cause is a reading of the code, not a measurement. Capture code is unchanged.
+- Black corners are confirmed as transparent window corners. The right-edge line was not
+  reproduced and its cause is unknown. Capture code is unchanged. See [capture-edges.md](capture-edges.md).
 - Beside saturated content, one slightly tinted pixel column can remain after correction.
 - The app is ad-hoc signed, not notarized. macOS asks for permissions again after each new build.
 - macOS 26 shows content-protected windows as invisible, so upstream leaves protection off for the
