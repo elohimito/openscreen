@@ -1393,11 +1393,13 @@ const appReady = !cliCommand && hasSingleInstanceLock ? app.whenReady() : null;
 appReady?.then(async () => {
 	fork.initAppearance();
 	fork.start();
+	// Silent launch: straight to the menu bar, with no window and no Dock icon.
+	const startsHidden = fork.startsHidden();
 
 	// Force "regular" activation policy so the Dock icon appears. The HUD overlay
 	// (transparent, frameless, skipTaskbar) is the first window, and AppKit would
 	// otherwise classify us as an accessory app.
-	if (process.platform === "darwin") {
+	if (process.platform === "darwin" && !startsHidden) {
 		app.dock?.show();
 	}
 
@@ -1675,7 +1677,6 @@ appReady?.then(async () => {
 		return;
 	}
 
-	const startsHidden = fork.startsHidden();
 	if (!startsHidden) createWindow();
 	// Off unless the user turned it on in Settings → AI. Started here rather than
 	// in registerIpcHandlers so neither the headless CLI nor a bench run binds it.
