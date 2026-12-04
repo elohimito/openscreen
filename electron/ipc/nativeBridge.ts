@@ -1,4 +1,5 @@
-import { BrowserWindow, ipcMain, shell } from "electron";
+import path from "node:path";
+import { BrowserWindow, dialog, ipcMain, shell } from "electron";
 import type { AiEditionChatEvent } from "../../src/native/contracts";
 import {
 	NATIVE_BRIDGE_CHANNEL,
@@ -26,6 +27,8 @@ import { SystemService } from "../native-bridge/services/systemService";
 import { createNativeBridgeState } from "../native-bridge/store";
 import { ChatRuns } from "./chatRuns";
 import { ExportJobs, isExportId } from "./exportJobs";
+
+const PRESET_FILE_FILTERS = [{ name: "OpenScreen preset", extensions: ["openscreenpreset"] }];
 
 export interface NativeBridgeContext {
 	getPlatform: () => NodeJS.Platform;
@@ -891,7 +894,11 @@ export function registerNativeBridgeHandlers(context: NativeBridgeContext) {
 						case "create":
 							return createSuccessResponse(
 								requestId,
-								await presets.create(request.payload.name, request.payload.appearance),
+								await presets.create(
+									request.payload.name,
+									request.payload.appearance,
+									request.payload.brand,
+								),
 							);
 						case "rename":
 							return createSuccessResponse(
@@ -901,11 +908,40 @@ export function registerNativeBridgeHandlers(context: NativeBridgeContext) {
 						case "update":
 							return createSuccessResponse(
 								requestId,
-								await presets.update(request.payload.id, request.payload.appearance),
+								await presets.update(
+									request.payload.id,
+									request.payload.appearance,
+									request.payload.brand,
+								),
 							);
 						case "delete":
 							await presets.delete(request.payload.id);
 							return createSuccessResponse(requestId, { success: true });
+						case "duplicate":
+							return createSuccessResponse(requestId, await presets.duplicate(request.payload.id));
+						// Fork: both paths come from a native dialog here, never from the renderer.
+						case "importFromDialog": {
+							const picked = await dialog.showOpenDialog({
+								properties: ["openFile"],
+								filters: PRESET_FILE_FILTERS,
+							});
+							const source = picked.canceled ? undefined : picked.filePaths[0];
+							return createSuccessResponse(
+								requestId,
+								source ? await presets.importFile(source) : null,
+							);
+						}
+						case "exportToDialog": {
+							const picked = await dialog.showSaveDialog({
+								defaultPath: path.basename(presets.pathFor(request.payload.id)),
+								filters: PRESET_FILE_FILTERS,
+							});
+							if (picked.canceled || !picked.filePath) {
+								return createSuccessResponse(requestId, { saved: false });
+							}
+							await presets.exportFile(request.payload.id, picked.filePath);
+							return createSuccessResponse(requestId, { saved: true });
+						}
 						case "setForNewProjects":
 							await presets.setForNewProjects(request.payload.id);
 							return createSuccessResponse(requestId, { success: true });

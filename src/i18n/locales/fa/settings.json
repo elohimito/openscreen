@@ -266,7 +266,8 @@
 		"title": "وضوح خروجی",
 		"low": "720p",
 		"high": "مانند منبع",
-		"medium": "1080p"
+		"medium": "1080p",
+		"qhd": "1440p"
 	},
 	"audioTrack": {
 		"defaultLabel": "ترک صوتی",

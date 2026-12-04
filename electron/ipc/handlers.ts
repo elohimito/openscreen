@@ -80,6 +80,7 @@ import { createRunnerHost } from "../cli/runnerHost";
 import { hideCountdownOverlay } from "../countdownOverlay";
 import { isDiagnosticModeEnabled, mainLogFile } from "../diagnostics/main-log-file";
 import { createZip } from "../diagnostics/zip";
+import rifeAppTutorials from "../fork/examples/rife-app-tutorials.json";
 import { mainT } from "../i18n";
 import { getInstallChannel } from "../install-channel";
 import {
@@ -5401,6 +5402,7 @@ export function registerIpcHandlers(
 	// in Documents, not userData, because presets are files users are meant to find and share.
 	const stylePresets = new StylePresetService(
 		path.join(app.getPath("documents"), `${PRODUCT_NAME} Presets`),
+		[rifeAppTutorials],
 	);
 
 	// One instance each, not one per call. DocumentService serialises saves of a

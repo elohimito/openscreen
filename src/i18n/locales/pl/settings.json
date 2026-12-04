@@ -266,7 +266,8 @@
 		"title": "Rozdzielczość eksportu",
 		"low": "720p",
 		"high": "Źródłowa",
-		"medium": "1080p"
+		"medium": "1080p",
+		"qhd": "1440p"
 	},
 	"audioTrack": {
 		"defaultLabel": "Ścieżka dźwiękowa",

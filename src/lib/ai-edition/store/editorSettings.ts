@@ -22,6 +22,8 @@ import {
 	type WebcamSizePreset,
 } from "@/components/video-editor/types";
 import { normalizeCursorThemeId, readCursorAsArrow } from "@/lib/cursor/cursorThemes";
+import type { ExportFormat, ExportQuality, GifFrameRate, Mp4FrameRate } from "@/lib/exporter/types";
+import type { BrandCapture, BrandZoom } from "@/lib/fork/brand/settings";
 import {
 	DEFAULT_PROJECT_APPEARANCE,
 	type FrameTheme,
@@ -201,6 +203,13 @@ interface LegacyShape {
 	cursorAutoHide?: boolean;
 	cursorTheme?: string;
 	autoFocusAll?: boolean;
+	/** Fork: export, auto zoom and capture choices a Brand Preset leaves in the project. */
+	exportFormat?: ExportFormat;
+	exportQuality?: ExportQuality;
+	exportFps?: Mp4FrameRate;
+	gifFrameRate?: GifFrameRate;
+	brandZoom?: BrandZoom;
+	brandCapture?: BrandCapture;
 }
 function isShape(value: unknown): value is LegacyShape {
 	return typeof value === "object" && value !== null;
@@ -384,6 +393,12 @@ export interface EditorSettingsPatch {
 	cursor?: Partial<CursorVisualSettings> & { theme?: string; show?: boolean; autoHide?: boolean };
 	cursorAutoHide?: boolean;
 	autoFocusAll?: boolean;
+	exportFormat?: ExportFormat;
+	exportQuality?: ExportQuality;
+	exportFps?: Mp4FrameRate;
+	gifFrameRate?: GifFrameRate;
+	brandZoom?: BrandZoom;
+	brandCapture?: BrandCapture;
 }
 
 function nextLegacy(current: LegacyShape | null, patch: EditorSettingsPatch): LegacyShape {

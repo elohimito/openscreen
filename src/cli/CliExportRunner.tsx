@@ -36,6 +36,7 @@ import {
 import { calculateMp4ExportSettings } from "@/lib/exporter/mp4ExportSettings";
 import { outputFrameCount } from "@/lib/exporter/outputFrameCount";
 import { mixVoiceoverIntoVideo } from "@/lib/exporter/voiceoverMix";
+import { exportFromLegacyEditor } from "@/lib/fork/brand/settings";
 import { exportGifNative, exportMultiNative, nativeBridgeClient } from "@/native";
 import { buildNativeClipList, buildSceneDescription } from "@/native/sceneDescription";
 import { exportFileSource, readExportFile, writeExportOutput } from "./exportFiles";
@@ -95,7 +96,9 @@ async function runExport(request: CliExportRequest): Promise<CliDoneResult> {
 	const gifFrameRate = request.gifFrameRate ?? editor.gifFrameRate;
 	const gifSizePreset = request.gifSizePreset ?? editor.gifSizePreset;
 	const gifLoop = request.gifLoop ?? editor.gifLoop;
-	const mp4FrameRate = request.mp4FrameRate;
+	const mp4FrameRate = request.mp4FrameRateGiven
+		? request.mp4FrameRate
+		: (exportFromLegacyEditor(axcutDocument.legacyEditor).fps ?? request.mp4FrameRate);
 	const outPath = request.outPath ?? defaultExportPath(request.projectPath, format);
 	// Use the same per-clip auto-zoom suggestions as the editor, including its default span and
 	// anchoring behavior.

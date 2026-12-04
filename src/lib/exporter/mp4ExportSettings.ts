@@ -32,6 +32,8 @@ export function wouldUpscale(output: Dims, source: Dims): boolean {
 
 const MEDIUM_SHORT_SIDE = 720;
 const HIGH_SHORT_SIDE = 1080;
+/** Fork: the 1440p tier. */
+const QHD_SHORT_SIDE = 1440;
 
 function even(value: number) {
 	return Math.floor(value / 2) * 2;
@@ -157,6 +159,14 @@ export function calculateMp4ExportSettings({
 
 	if (quality === "good") {
 		const dimensions = calculateDimensionsForShortSide(HIGH_SHORT_SIDE, aspectRatioValue);
+		return {
+			...dimensions,
+			bitrate: calculateBitrate(dimensions.width, dimensions.height, frameRate),
+		};
+	}
+
+	if (quality === "qhd") {
+		const dimensions = calculateDimensionsForShortSide(QHD_SHORT_SIDE, aspectRatioValue);
 		return {
 			...dimensions,
 			bitrate: calculateBitrate(dimensions.width, dimensions.height, frameRate),

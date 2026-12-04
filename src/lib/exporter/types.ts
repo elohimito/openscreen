@@ -28,7 +28,8 @@ export interface VideoFrameData {
 	duration: number; // in microseconds
 }
 
-export type ExportQuality = "medium" | "good" | "source";
+/** Fork: "qhd" is the 1440p tier. */
+export type ExportQuality = "medium" | "good" | "qhd" | "source";
 
 /** The MP4 frame rates the Export dialog offers. */
 export const MP4_FRAME_RATES = [24, 30, 60] as const;

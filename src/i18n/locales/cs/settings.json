@@ -266,7 +266,8 @@
 		"title": "Rozlišení exportu",
 		"low": "720p",
 		"high": "Zdroj",
-		"medium": "1080p"
+		"medium": "1080p",
+		"qhd": "1440p"
 	},
 	"audioTrack": {
 		"defaultLabel": "Zvuková stopa",

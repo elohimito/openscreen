@@ -3,6 +3,7 @@
 // The dev server at http://localhost:5173 can be opened in Chrome/Firefox for
 // rapid iteration without the Electron window overhead.
 
+import type { BrandSettings } from "@/lib/fork/brand/settings";
 import { PROVIDER_DEFINITIONS } from "../../electron/ai-edition/provider-registry";
 import { axcutSchemaVersion, migrateRawDocumentToCurrent } from "../lib/ai-edition/schema";
 import {
@@ -393,7 +394,12 @@ function createShimBridgeClient() {
 	// base name the real service would use, and re-read on every call as `list` re-reads
 	// the folder. Failures reject with the same `NativeBridgeRequestError` codes the real
 	// bridge returns, so the UI's NAME_TAKEN handling can be exercised in browser mode.
-	type ShimPresetRecord = { name: string; updatedAt: string; appearance: StylePresetAppearance };
+	type ShimPresetRecord = {
+		name: string;
+		updatedAt: string;
+		appearance: StylePresetAppearance;
+		brand?: BrandSettings;
+	};
 	const presetsStorageKey = "browser-shim-style-presets-v1";
 	const readPresets = (): Record<string, ShimPresetRecord> => {
 		try {
@@ -812,7 +818,7 @@ function createShimBridgeClient() {
 						})
 						.sort(compareStylePresets),
 				),
-			create: (name: string, appearance: StylePresetAppearance) =>
+			create: (name: string, appearance: StylePresetAppearance, brand?: BrandSettings) =>
 				presetCall(() => {
 					const records = readPresets();
 					const cleanName = sanitizeStylePresetName(name);
@@ -821,6 +827,7 @@ function createShimBridgeClient() {
 						name: cleanName,
 						updatedAt: new Date().toISOString(),
 						appearance: parseStylePresetAppearance(appearance),
+						...(brand ? { brand } : {}),
 					};
 					assertPresetNameFree(records, id, cleanName);
 					writePresets({ ...records, [id]: record });
@@ -839,7 +846,20 @@ function createShimBridgeClient() {
 					if (readPresetMarker() === id) writePresetMarker(nextId);
 					return toPreset(nextId, record);
 				}),
-			update: (id: string, appearance: StylePresetAppearance) =>
+			duplicate: (id: string) =>
+				presetCall(() => {
+					const records = readPresets();
+					const current = requirePreset(records, id);
+					const record = { ...current, name: `${current.name} 2` };
+					const nextId = stylePresetFileBaseName(record.name);
+					assertPresetNameFree(records, nextId, record.name);
+					writePresets({ ...records, [nextId]: record });
+					return toPreset(nextId, record);
+				}),
+			// No file dialogs in a browser tab.
+			importFromDialog: () => Promise.resolve(null),
+			exportToDialog: () => Promise.resolve({ saved: false }),
+			update: (id: string, appearance: StylePresetAppearance, brand?: BrandSettings) =>
 				presetCall(() => {
 					const records = readPresets();
 					const current = requirePreset(records, id);
@@ -847,6 +867,7 @@ function createShimBridgeClient() {
 						...current,
 						updatedAt: new Date().toISOString(),
 						appearance: parseStylePresetAppearance(appearance),
+						...(brand ? { brand } : {}),
 					};
 					writePresets({ ...records, [id]: record });
 					return toPreset(id, record);

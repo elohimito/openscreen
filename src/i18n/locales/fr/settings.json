@@ -266,7 +266,8 @@
 		"title": "Résolution d'export",
 		"low": "720p",
 		"high": "Source",
-		"medium": "1080p"
+		"medium": "1080p",
+		"qhd": "1440p"
 	},
 	"audioTrack": {
 		"defaultLabel": "Piste audio",

@@ -27,6 +27,8 @@ import {
 	type StylePresetAppearance,
 	stylePresetLegacyEditor,
 } from "../../src/lib/ai-edition/stylePresets";
+import { brandNewProjectLegacyEditor } from "../../src/lib/fork/brand/newProject";
+import type { BrandSettings } from "../../src/lib/fork/brand/settings";
 import { renameSyncWithFallback, renameWithRetry } from "../atomic-rename";
 import { ensureDocumentExtensions } from "../media/extensionClip";
 import { relinkProjectMedia } from "../media/projectMediaRelinker";
@@ -424,7 +426,13 @@ export class DocumentService {
 			console.warn("[ai-edition] could not read the preset for new projects:", error);
 			return null;
 		});
-		if (preset) return stylePresetLegacyEditor(preset);
+		if (preset) {
+			// Fork: a Brand Preset carries more than a look, and applies the groups it names.
+			const { brand, ...appearance } = preset as StylePresetAppearance & { brand?: BrandSettings };
+			return brand
+				? brandNewProjectLegacyEditor(appearance, brand)
+				: stylePresetLegacyEditor(appearance);
+		}
 		const latest = (await this.readAllProjects()).reduce<AxcutDocument | null>(
 			(best, doc) => (!best || doc.project.updatedAt > best.project.updatedAt ? doc : best),
 			null,

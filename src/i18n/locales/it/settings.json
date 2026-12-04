@@ -266,7 +266,8 @@
 		"title": "Risoluzione esportazione",
 		"low": "720p",
 		"high": "Originale",
-		"medium": "1080p"
+		"medium": "1080p",
+		"qhd": "1440p"
 	},
 	"audioTrack": {
 		"defaultLabel": "Traccia audio",

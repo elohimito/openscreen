@@ -3,11 +3,12 @@
 // this file only collects per-asset telemetry and appends the resulting regions.
 
 import type { CursorTelemetryPoint } from "@/components/video-editor/types";
+import { zoomFromLegacyEditor } from "../../fork/brand/settings";
 import { clipRotation } from "../clipRotation";
 import { createId } from "../document/ids";
 import type { AxcutAsset, AxcutDocument } from "../schema";
 import { anchorRegionsWithDerivedMs } from "./timelineMap";
-import { effectiveZoomScale } from "./zoom-scale";
+import { effectiveZoomScale, zoomLevelFor } from "./zoom-scale";
 import { type AutoZoomSuggestion, buildAutoZoomSuggestionsForClips } from "./zoom-suggestions";
 
 /** Which assets to read telemetry for. The wand takes every video on the document;
@@ -103,6 +104,8 @@ export function appendAutoZoomSuggestions(
 	makeId: (prefix: string) => string = createId,
 ): AxcutDocument {
 	if (suggestions.length === 0) return document;
+	// Fork: a Brand Preset can set the level auto zooms are made at.
+	const brandScale = zoomFromLegacyEditor(document.legacyEditor)?.scale;
 	const clipsById = new Map(document.timeline.clips.map((clip) => [clip.id, clip]));
 	const anchored = suggestions.flatMap((suggestion) =>
 		anchorRegionsWithDerivedMs(
@@ -112,6 +115,7 @@ export function appendAutoZoomSuggestions(
 					startMs: Math.round(suggestion.span.start),
 					endMs: Math.round(suggestion.span.end),
 					depth: suggestion.depth,
+					...(brandScale ? zoomLevelFor(brandScale) : {}),
 					focus: { cx: suggestion.focus.cx, cy: suggestion.focus.cy },
 					focusMode: "auto" as const,
 				},

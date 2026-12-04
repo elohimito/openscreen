@@ -266,7 +266,8 @@
 		"title": "Qualidade de Exportação",
 		"low": "Baixa",
 		"high": "Alta",
-		"medium": "Média"
+		"medium": "Média",
+		"qhd": "1440p"
 	},
 	"audioTrack": {
 		"defaultLabel": "Faixa de áudio",

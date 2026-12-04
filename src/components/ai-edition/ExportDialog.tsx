@@ -37,6 +37,7 @@ import { exportIsSilent, removeAudioStream } from "@/lib/exporter/audioExport";
 import { gifPresetDims, gifSizeChoices } from "@/lib/exporter/gifSize";
 import { calculateMp4ExportSettings, wouldUpscale } from "@/lib/exporter/mp4ExportSettings";
 import { outputFrameCount } from "@/lib/exporter/outputFrameCount";
+import { exportFromLegacyEditor } from "@/lib/fork/brand/settings";
 import {
 	cancelExportNative,
 	exportGifNative,
@@ -150,6 +151,7 @@ const QUALITY_OPTIONS: Array<{
 }> = [
 	{ value: "medium", labelKey: "exportQuality.low" },
 	{ value: "good", labelKey: "exportQuality.medium" },
+	{ value: "qhd", labelKey: "exportQuality.qhd" },
 	{ value: "source", labelKey: "exportQuality.high" },
 ];
 
@@ -272,6 +274,19 @@ export function ExportDialog({ open, onClose, document }: ExportDialogProps) {
 		const source = tierOutputDims("source");
 		return source ? gifPresetDims(preset, source) : {};
 	};
+
+	// Fork: start from the choices the project holds (a Brand Preset writes them). Read when
+	// the dialog opens, so a choice made in it is not overwritten while it is up.
+	const legacyEditorRef = useRef<unknown>(null);
+	legacyEditorRef.current = document?.legacyEditor;
+	useEffect(() => {
+		if (!open) return;
+		const stored = exportFromLegacyEditor(legacyEditorRef.current);
+		if (stored.format) setFormat(stored.format);
+		if (stored.quality) setQuality(stored.quality);
+		if (stored.fps) setFps(stored.fps);
+		if (stored.gifFrameRate) setGifFrameRate(stored.gifFrameRate);
+	}, [open]);
 
 	useEffect(() => {
 		if (!open) {
@@ -561,7 +576,7 @@ export function ExportDialog({ open, onClose, document }: ExportDialogProps) {
 				{format === "mp4" ? (
 					<section>
 						<div className={styles.groupLabel}>{t("exportDialog.quality")}</div>
-						<div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 8 }}>
+						<div style={{ display: "grid", gridTemplateColumns: "repeat(2, 1fr)", gap: 8 }}>
 							{QUALITY_OPTIONS.map((q) => (
 								<button
 									type="button"

@@ -266,7 +266,8 @@
 		"title": "내보내기 해상도",
 		"low": "720p",
 		"high": "Source",
-		"medium": "1080p"
+		"medium": "1080p",
+		"qhd": "1440p"
 	},
 	"audioTrack": {
 		"defaultLabel": "오디오 트랙",

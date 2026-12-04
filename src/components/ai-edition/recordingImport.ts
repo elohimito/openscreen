@@ -28,6 +28,7 @@ import {
 	appendAutoZoomSuggestions,
 	collectAutoZoomSuggestionsForLatestDocument,
 } from "@/lib/ai-edition/timeline/apply-auto-zooms";
+import { zoomFromLegacyEditor } from "@/lib/fork/brand/settings";
 import type { RecordingSession } from "@/lib/recordingSession";
 import { nativeBridgeClient } from "@/native/client";
 
@@ -214,7 +215,8 @@ export async function applyPendingFreshRecordingAutoZooms(
 	// The read yields. A project opened meanwhile is not this take's to decorate, and
 	// not the place to spend its hand-off either: the pass that comes back with it will.
 	if (start.project.id !== document.project.id) return start;
-	if (!enabled) {
+	// Fork: the project's Brand Preset may have switched auto zoom off for its recordings.
+	if (!enabled || zoomFromLegacyEditor(start.legacyEditor)?.autoZoom === false) {
 		clearFreshRecordingAutoZoomPending();
 		return start;
 	}

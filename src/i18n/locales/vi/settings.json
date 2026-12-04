@@ -266,7 +266,8 @@
 		"title": "Độ phân giải xuất",
 		"low": "720p",
 		"high": "Source",
-		"medium": "1080p"
+		"medium": "1080p",
+		"qhd": "1440p"
 	},
 	"audioTrack": {
 		"defaultLabel": "Bản âm thanh",

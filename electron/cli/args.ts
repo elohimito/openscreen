@@ -101,7 +101,7 @@ Export options:
                             Override the format stored in the project. wav and m4a write
                             the project's audio only, as the MP4 export mixes it
   --track <audioId>         WAV/M4A only: write this imported audio track alone
-  --quality <medium|good|source>
+  --quality <medium|good|qhd|source>
                             MP4 quality (default: from project)
   --fps <24|30|60>          MP4 frame rate (default 60)
   --gif-fps <15|20|25|30>   GIF frame rate (default: from project)
@@ -238,8 +238,8 @@ function parseExport(args: string[], cwd: string): CliCommand {
 			}
 			case "--quality": {
 				const [value, next] = takeValue(args, i, arg);
-				if (value !== "medium" && value !== "good" && value !== "source") {
-					throw new Error(`--quality must be medium, good or source, got "${value}"`);
+				if (value !== "medium" && value !== "good" && value !== "qhd" && value !== "source") {
+					throw new Error(`--quality must be medium, good, qhd or source, got "${value}"`);
 				}
 				request.quality = value;
 				i = next;
@@ -252,6 +252,7 @@ function parseExport(args: string[], cwd: string): CliCommand {
 					throw new Error(`--fps must be ${MP4_FRAME_RATES.join(", ")}, got "${value}"`);
 				}
 				request.mp4FrameRate = fps;
+				request.mp4FrameRateGiven = true;
 				i = next;
 				break;
 			}

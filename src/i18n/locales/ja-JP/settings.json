@@ -266,7 +266,8 @@
 		"title": "書き出し解像度",
 		"low": "720p",
 		"high": "Source",
-		"medium": "1080p"
+		"medium": "1080p",
+		"qhd": "1440p"
 	},
 	"audioTrack": {
 		"defaultLabel": "オーディオトラック",

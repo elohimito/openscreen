@@ -1,3 +1,4 @@
+import type { BrandSettings } from "@/lib/fork/brand/settings";
 import {
 	type AiEditionAssetResult,
 	type AiEditionCaptionTranslateResult,
@@ -418,11 +419,29 @@ export const nativeBridgeClient = {
 				domain: "presets",
 				action: "list",
 			}),
-		create: (name: string, appearance: StylePresetAppearance) =>
+		create: (name: string, appearance: StylePresetAppearance, brand?: BrandSettings) =>
 			requireNativeBridgeData<StylePreset>({
 				domain: "presets",
 				action: "create",
-				payload: { name, appearance },
+				payload: { name, appearance, ...(brand ? { brand } : {}) },
+			}),
+		duplicate: (id: string) =>
+			requireNativeBridgeData<StylePreset>({
+				domain: "presets",
+				action: "duplicate",
+				payload: { id },
+			}),
+		/** `null` when the user closed the dialog. */
+		importFromDialog: () =>
+			requireNativeBridgeData<StylePreset | null>({
+				domain: "presets",
+				action: "importFromDialog",
+			}),
+		exportToDialog: (id: string) =>
+			requireNativeBridgeData<{ saved: boolean }>({
+				domain: "presets",
+				action: "exportToDialog",
+				payload: { id },
 			}),
 		rename: (id: string, name: string) =>
 			requireNativeBridgeData<StylePreset>({
@@ -430,11 +449,11 @@ export const nativeBridgeClient = {
 				action: "rename",
 				payload: { id, name },
 			}),
-		update: (id: string, appearance: StylePresetAppearance) =>
+		update: (id: string, appearance: StylePresetAppearance, brand?: BrandSettings) =>
 			requireNativeBridgeData<StylePreset>({
 				domain: "presets",
 				action: "update",
-				payload: { id, appearance },
+				payload: { id, appearance, ...(brand ? { brand } : {}) },
 			}),
 		delete: (id: string) =>
 			requireNativeBridgeData<StylePresetDeleteResult>({
