@@ -138,8 +138,8 @@
 		"shadowStrong": "強"
 	},
 	"stylePresets": {
-		"button": "プリセット",
-		"menuLabel": "スタイルプリセット",
+		"button": "ブランドプリセット",
+		"menuLabel": "ブランドプリセット",
 		"factoryName": "OpenScreen",
 		"factoryBadge": "組み込み",
 		"empty": "保存されたプリセットはまだありません",
@@ -490,5 +490,35 @@
 		"copySuffix": "コピー",
 		"empty": "保存したグラデーションはまだありません。",
 		"storageFailed": "グラデーション一覧を保存できませんでした。"
+	},
+	"brandPresets": {
+		"includes": "このプリセットが適用する項目",
+		"groupVisual": "見た目",
+		"groupCursorZoom": "カーソルとズーム",
+		"groupWebcam": "ウェブカメラ",
+		"groupExport": "書き出し設定",
+		"groupCapture": "キャプチャと切り抜き",
+		"applyOnly": "{{group}} のみ適用",
+		"edit": "編集…",
+		"duplicate": "複製",
+		"export": "ファイルに書き出す…",
+		"import": "プリセットを読み込む…",
+		"fromScratch": "新規プリセットを一から作成…",
+		"editTitle": "ブランドプリセットを編集",
+		"newTitle": "新規ブランドプリセット",
+		"exported": "プリセットを書き出しました",
+		"imported": "「{{name}}」を読み込みました",
+		"autoZoom": "自動ズーム",
+		"followCursor": "ズームをカーソルに追従",
+		"showWebcam": "ウェブカメラを表示",
+		"format": "ファイル形式",
+		"edgeCorrection": "キャプチャの黒い縁を補正",
+		"cropEnabled": "新しい録画を切り抜く",
+		"inset": {
+			"top": "上 (px)",
+			"bottom": "下 (px)",
+			"left": "左 (px)",
+			"right": "右 (px)"
+		}
 	}
 }

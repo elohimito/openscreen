@@ -19,23 +19,25 @@ import {
 	zoomFromLegacyEditor,
 } from "./settings";
 
-/** The brand section for "save as preset": the project's own choices, defaults elsewhere. */
+/**
+ * The brand section for "save as preset": the project's own choices. Where the project states
+ * none, `base` (the preset being updated) or the defaults.
+ */
 export function brandFromProject(
 	settings: EditorSettingsSnapshot,
 	legacyEditor: unknown,
-	groups: readonly PresetGroup[] = PRESET_GROUPS,
+	base: BrandSettings = DEFAULT_BRAND_SETTINGS,
 ): BrandSettings {
-	const defaults = DEFAULT_BRAND_SETTINGS;
 	return {
 		version: BRAND_SCHEMA_VERSION,
-		groups: [...groups],
+		groups: [...(base.groups.length > 0 ? base.groups : PRESET_GROUPS)],
 		zoom: {
-			...(zoomFromLegacyEditor(legacyEditor) ?? defaults.zoom),
+			...(zoomFromLegacyEditor(legacyEditor) ?? base.zoom),
 			followCursor: settings.autoFocusAll,
 		},
 		webcam: { anchor: settings.webcamAnchor, shadow: settings.webcamShadowIntensity },
-		export: { ...defaults.export, ...exportFromLegacyEditor(legacyEditor) },
-		capture: captureFromLegacyEditor(legacyEditor) ?? defaults.capture,
+		export: { ...base.export, ...exportFromLegacyEditor(legacyEditor) },
+		capture: captureFromLegacyEditor(legacyEditor) ?? base.capture,
 	};
 }
 

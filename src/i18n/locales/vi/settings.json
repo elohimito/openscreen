@@ -138,8 +138,8 @@
 		"shadowStrong": "Đậm"
 	},
 	"stylePresets": {
-		"button": "Cài đặt sẵn",
-		"menuLabel": "Kiểu cài đặt sẵn",
+		"button": "Mẫu thương hiệu",
+		"menuLabel": "Mẫu thương hiệu",
 		"factoryName": "OpenScreen",
 		"factoryBadge": "Tích hợp",
 		"empty": "Chưa có cài đặt sẵn nào được lưu",
@@ -490,5 +490,35 @@
 		"copySuffix": "bản sao",
 		"empty": "Chưa có dải màu nào được lưu.",
 		"storageFailed": "Không thể lưu danh sách dải màu."
+	},
+	"brandPresets": {
+		"includes": "Mẫu này áp dụng",
+		"groupVisual": "Kiểu hiển thị",
+		"groupCursorZoom": "Con trỏ và thu phóng",
+		"groupWebcam": "Webcam",
+		"groupExport": "Cài đặt xuất",
+		"groupCapture": "Ghi và cắt",
+		"applyOnly": "Chỉ áp dụng: {{group}}",
+		"edit": "Chỉnh sửa…",
+		"duplicate": "Nhân bản",
+		"export": "Xuất ra tệp…",
+		"import": "Nhập mẫu…",
+		"fromScratch": "Mẫu mới từ đầu…",
+		"editTitle": "Chỉnh sửa mẫu thương hiệu",
+		"newTitle": "Mẫu thương hiệu mới",
+		"exported": "Đã xuất mẫu",
+		"imported": "Đã nhập “{{name}}”",
+		"autoZoom": "Thu phóng tự động",
+		"followCursor": "Thu phóng theo con trỏ",
+		"showWebcam": "Hiện webcam",
+		"format": "Định dạng tệp",
+		"edgeCorrection": "Sửa viền đen khi ghi",
+		"cropEnabled": "Cắt bản ghi mới",
+		"inset": {
+			"top": "Trên (px)",
+			"bottom": "Dưới (px)",
+			"left": "Trái (px)",
+			"right": "Phải (px)"
+		}
 	}
 }

@@ -138,8 +138,8 @@
 		"shadowStrong": "Silný"
 	},
 	"stylePresets": {
-		"button": "Předvolby",
-		"menuLabel": "Předvolby stylu",
+		"button": "Předvolby značky",
+		"menuLabel": "Předvolby značky",
 		"factoryName": "OpenScreen",
 		"factoryBadge": "Vestavěná",
 		"empty": "Zatím žádné uložené předvolby",
@@ -490,5 +490,35 @@
 		"copySuffix": "kopie",
 		"empty": "Zatím žádné uložené přechody.",
 		"storageFailed": "Seznam přechodů se nepodařilo uložit."
+	},
+	"brandPresets": {
+		"includes": "Předvolba použije",
+		"groupVisual": "Vzhled",
+		"groupCursorZoom": "Kurzor a zoom",
+		"groupWebcam": "Webkamera",
+		"groupExport": "Nastavení exportu",
+		"groupCapture": "Záznam a ořez",
+		"applyOnly": "Použít jen: {{group}}",
+		"edit": "Upravit…",
+		"duplicate": "Duplikovat",
+		"export": "Exportovat do souboru…",
+		"import": "Importovat předvolbu…",
+		"fromScratch": "Nová předvolba od začátku…",
+		"editTitle": "Upravit předvolbu značky",
+		"newTitle": "Nová předvolba značky",
+		"exported": "Předvolba exportována",
+		"imported": "Importováno „{{name}}“",
+		"autoZoom": "Automatický zoom",
+		"followCursor": "Zoom sleduje kurzor",
+		"showWebcam": "Zobrazit webkameru",
+		"format": "Formát souboru",
+		"edgeCorrection": "Opravit černé okraje záznamu",
+		"cropEnabled": "Ořezávat nové nahrávky",
+		"inset": {
+			"top": "Nahoře (px)",
+			"bottom": "Dole (px)",
+			"left": "Vlevo (px)",
+			"right": "Vpravo (px)"
+		}
 	}
 }

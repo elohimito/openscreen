@@ -138,8 +138,8 @@
 		"shadowStrong": "强"
 	},
 	"stylePresets": {
-		"button": "预设",
-		"menuLabel": "样式预设",
+		"button": "品牌预设",
+		"menuLabel": "品牌预设",
 		"factoryName": "OpenScreen",
 		"factoryBadge": "内置",
 		"empty": "暂无已保存的预设",
@@ -490,5 +490,35 @@
 		"copySuffix": "副本",
 		"empty": "还没有已保存的渐变。",
 		"storageFailed": "无法保存渐变列表。"
+	},
+	"brandPresets": {
+		"includes": "此预设应用",
+		"groupVisual": "视觉样式",
+		"groupCursorZoom": "光标与缩放",
+		"groupWebcam": "摄像头",
+		"groupExport": "导出设置",
+		"groupCapture": "录制与裁剪",
+		"applyOnly": "仅应用：{{group}}",
+		"edit": "编辑…",
+		"duplicate": "创建副本",
+		"export": "导出到文件…",
+		"import": "导入预设…",
+		"fromScratch": "从零新建预设…",
+		"editTitle": "编辑品牌预设",
+		"newTitle": "新建品牌预设",
+		"exported": "预设已导出",
+		"imported": "已导入“{{name}}”",
+		"autoZoom": "自动缩放",
+		"followCursor": "缩放跟随光标",
+		"showWebcam": "显示摄像头",
+		"format": "文件格式",
+		"edgeCorrection": "修正录制黑边",
+		"cropEnabled": "裁剪新录制",
+		"inset": {
+			"top": "上 (px)",
+			"bottom": "下 (px)",
+			"left": "左 (px)",
+			"right": "右 (px)"
+		}
 	}
 }

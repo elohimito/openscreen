@@ -138,8 +138,8 @@
 		"shadowStrong": "Forte"
 	},
 	"stylePresets": {
-		"button": "Préréglages",
-		"menuLabel": "Préréglages de style",
+		"button": "Préréglages de marque",
+		"menuLabel": "Préréglages de marque",
 		"factoryName": "OpenScreen",
 		"factoryBadge": "Intégré",
 		"empty": "Aucun préréglage enregistré",
@@ -490,5 +490,35 @@
 		"copySuffix": "copie",
 		"empty": "Aucun dégradé enregistré.",
 		"storageFailed": "Impossible d’enregistrer la liste des dégradés."
+	},
+	"brandPresets": {
+		"includes": "Ce préréglage applique",
+		"groupVisual": "Style visuel",
+		"groupCursorZoom": "Curseur et zoom",
+		"groupWebcam": "Webcam",
+		"groupExport": "Réglages d’export",
+		"groupCapture": "Capture et recadrage",
+		"applyOnly": "Appliquer seulement : {{group}}",
+		"edit": "Modifier…",
+		"duplicate": "Dupliquer",
+		"export": "Exporter dans un fichier…",
+		"import": "Importer un préréglage…",
+		"fromScratch": "Nouveau préréglage vierge…",
+		"editTitle": "Modifier le préréglage de marque",
+		"newTitle": "Nouveau préréglage de marque",
+		"exported": "Préréglage exporté",
+		"imported": "« {{name}} » importé",
+		"autoZoom": "Zoom automatique",
+		"followCursor": "Le zoom suit le curseur",
+		"showWebcam": "Afficher la webcam",
+		"format": "Format de fichier",
+		"edgeCorrection": "Corriger les bords noirs de capture",
+		"cropEnabled": "Recadrer les nouveaux enregistrements",
+		"inset": {
+			"top": "Haut (px)",
+			"bottom": "Bas (px)",
+			"left": "Gauche (px)",
+			"right": "Droite (px)"
+		}
 	}
 }

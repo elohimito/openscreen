@@ -138,8 +138,8 @@
 		"shadowStrong": "強"
 	},
 	"stylePresets": {
-		"button": "預設",
-		"menuLabel": "樣式預設",
+		"button": "品牌預設",
+		"menuLabel": "品牌預設",
 		"factoryName": "OpenScreen",
 		"factoryBadge": "內建",
 		"empty": "尚無已儲存的預設",
@@ -490,5 +490,35 @@
 		"copySuffix": "副本",
 		"empty": "尚無已儲存的漸層。",
 		"storageFailed": "無法儲存漸層清單。"
+	},
+	"brandPresets": {
+		"includes": "此預設套用",
+		"groupVisual": "視覺樣式",
+		"groupCursorZoom": "游標與縮放",
+		"groupWebcam": "網路攝影機",
+		"groupExport": "匯出設定",
+		"groupCapture": "擷取與裁切",
+		"applyOnly": "僅套用：{{group}}",
+		"edit": "編輯…",
+		"duplicate": "複製一份",
+		"export": "匯出至檔案…",
+		"import": "匯入預設…",
+		"fromScratch": "從頭建立預設…",
+		"editTitle": "編輯品牌預設",
+		"newTitle": "新增品牌預設",
+		"exported": "預設已匯出",
+		"imported": "已匯入「{{name}}」",
+		"autoZoom": "自動縮放",
+		"followCursor": "縮放跟隨游標",
+		"showWebcam": "顯示網路攝影機",
+		"format": "檔案格式",
+		"edgeCorrection": "修正擷取黑邊",
+		"cropEnabled": "裁切新錄影",
+		"inset": {
+			"top": "上 (px)",
+			"bottom": "下 (px)",
+			"left": "左 (px)",
+			"right": "右 (px)"
+		}
 	}
 }

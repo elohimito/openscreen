@@ -9,11 +9,15 @@
 // Escape and outside-click, and a row of plain buttons stays reachable with Tab.
 
 import { Check, Loader2, MoreHorizontal, SwatchBook } from "lucide-react";
-import { type KeyboardEvent, useCallback, useRef, useState } from "react";
+import { Fragment, type KeyboardEvent, useCallback, useRef, useState } from "react";
 import { toast } from "sonner";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { useScopedT } from "@/contexts/I18nContext";
-import { getEditorSettings, patchEditorSettings } from "@/lib/ai-edition/store/editorSettings";
+import {
+	type EditorSettingsPatch,
+	getEditorSettings,
+	patchEditorSettings,
+} from "@/lib/ai-edition/store/editorSettings";
 import { useProjectStore } from "@/lib/ai-edition/store/projectStore";
 import { useEditorSettings } from "@/lib/ai-edition/store/useEditorSettings";
 import {
@@ -28,6 +32,8 @@ import {
 	stylePresetAppearanceFromSettings,
 	stylePresetPatch,
 } from "@/lib/ai-edition/stylePresetsEditor";
+import { brandFromProject, brandPresetPatch, presetGroups } from "@/lib/fork/brand/apply";
+import type { PresetGroup } from "@/lib/fork/brand/settings";
 import {
 	isNativeCompositorActive,
 	isStylePresetNameTakenError,
@@ -35,6 +41,13 @@ import {
 	pushAllNativeParams,
 } from "@/native";
 import { getPlatform } from "@/utils/platformUtils";
+import {
+	BrandPresetDialog,
+	draftFrom,
+	GROUP_LABEL_KEYS,
+	type PresetDraft,
+} from "../fork/BrandPresetDialog";
+import { PresetThumbnail } from "../fork/PresetThumbnail";
 import styles from "./NewEditorShell.module.css";
 import topbarStyles from "./v4/EditorShellV4.module.css";
 
@@ -139,6 +152,8 @@ export function StylePresetsMenu() {
 	const [formError, setFormError] = useState<string | null>(null);
 	const [actionError, setActionError] = useState<string | null>(null);
 	const [busy, setBusy] = useState(false);
+	/** The preset dialog: `id` is null for a preset built from scratch. */
+	const [editor, setEditor] = useState<{ id: string | null; draft: PresetDraft } | null>(null);
 	// A slow `list` from an earlier opening must not overwrite a newer one.
 	const loadSeq = useRef(0);
 
@@ -188,9 +203,8 @@ export function StylePresetsMenu() {
 				(preset) => preset.id !== renamingId && sameStylePresetLook(preset.appearance, current),
 			)?.id ?? null);
 
-	const apply = async (appearance: StylePresetAppearance, name: string) => {
+	const applyPatch = async (patch: EditorSettingsPatch, name: string) => {
 		setOpen(false);
-		const patch = stylePresetPatch(appearance);
 		if (!(await set(patch))) return;
 		// The overlay only pushes native params on mount, and each control here pushes its own
 		// diff; a preset touches all of them at once, so it pushes the whole resulting snapshot.
@@ -200,6 +214,15 @@ export function StylePresetsMenu() {
 		}
 		toast.success(ts("stylePresets.applied", { name }));
 	};
+
+	const apply = (appearance: StylePresetAppearance, name: string) =>
+		applyPatch(stylePresetPatch(appearance), name);
+
+	const applyPreset = (preset: StylePreset, groups?: readonly PresetGroup[]) =>
+		applyPatch(brandPresetPatch(preset, groups), preset.name);
+
+	const currentBrand = (base?: StylePreset["brand"]) =>
+		brandFromProject(settings, useProjectStore.getState().document?.legacyEditor, base);
 
 	const validName = (raw: string): string | null => {
 		try {
@@ -220,7 +243,7 @@ export function StylePresetsMenu() {
 		if (!name) return;
 		setBusy(true);
 		try {
-			await nativeBridgeClient.presets.create(name, current);
+			await nativeBridgeClient.presets.create(name, current, currentBrand());
 			resetInline();
 			toast.success(ts("stylePresets.saved"));
 			await refresh();
@@ -249,7 +272,10 @@ export function StylePresetsMenu() {
 		setActionError(null);
 		setBusy(true);
 		try {
-			await nativeBridgeClient.presets.update(id, current);
+			// An upstream style preset stays one; a Brand Preset takes the project's choices.
+			const base = presets.find((preset) => preset.id === id)?.brand;
+			if (base) await nativeBridgeClient.presets.update(id, current, currentBrand(base));
+			else await nativeBridgeClient.presets.update(id, current);
 			setExpandedId(null);
 			toast.success(ts("stylePresets.updated"));
 			await refresh();
@@ -297,6 +323,50 @@ export function StylePresetsMenu() {
 		}
 	};
 
+	const runFileAction = async (work: () => Promise<string | null>) => {
+		setActionError(null);
+		setBusy(true);
+		try {
+			const message = await work();
+			if (message) toast.success(message);
+			setExpandedId(null);
+			await refresh();
+		} catch (error) {
+			if (isStylePresetNameTakenError(error)) setActionError(ts("stylePresets.nameTaken"));
+			else toast.error(errorMessage(error));
+		} finally {
+			setBusy(false);
+		}
+	};
+
+	const openEditor = (preset?: StylePreset) => {
+		setOpen(false);
+		setEditor({ id: preset?.id ?? null, draft: draftFrom(preset) });
+	};
+
+	const saveEditor = async (draft: PresetDraft) => {
+		const presetsApi = nativeBridgeClient.presets;
+		try {
+			if (editor?.id) {
+				// Renamed first: a taken name then leaves the preset exactly as it was.
+				const before = presets.find((p) => p.id === editor.id);
+				const id =
+					before && before.name !== draft.name
+						? (await presetsApi.rename(editor.id, draft.name)).id
+						: editor.id;
+				setEditor({ id, draft });
+				await presetsApi.update(id, draft.appearance, draft.brand);
+			} else {
+				await presetsApi.create(draft.name, draft.appearance, draft.brand);
+			}
+		} catch (error) {
+			throw new Error(saveFailure(error));
+		}
+		setEditor(null);
+		toast.success(ts("stylePresets.saved"));
+		await refresh();
+	};
+
 	const rowClass = (active: boolean) =>
 		`${styles.actionMenuRow}${active ? ` ${styles.isActive}` : ""}`;
 
@@ -337,11 +407,12 @@ export function StylePresetsMenu() {
 							role="menuitemradio"
 							aria-checked={active}
 							className={rowClass(active)}
-							onClick={() => void apply(preset.appearance, preset.name)}
+							onClick={() => void applyPreset(preset)}
 						>
 							<span className={styles.presetCheck} aria-hidden="true">
 								{active ? <Check size={12} /> : null}
 							</span>
+							<PresetThumbnail appearance={preset.appearance} />
 							<span className={styles.actionMenuMain}>{preset.name}</span>
 							{preset.forNewProjects ? (
 								<span className={styles.actionMenuCount}>
@@ -387,6 +458,31 @@ export function StylePresetsMenu() {
 							</div>
 						) : (
 							<>
+								{presetGroups(preset.brand).map((group) => (
+									<Fragment key={group}>
+										{actionRow(
+											ts("brandPresets.applyOnly", { group: ts(GROUP_LABEL_KEYS[group]) }),
+											() => void applyPreset(preset, [group]),
+										)}
+									</Fragment>
+								))}
+								{actionRow(ts("brandPresets.edit"), () => openEditor(preset))}
+								{actionRow(
+									ts("brandPresets.duplicate"),
+									() =>
+										void runFileAction(async () => {
+											await nativeBridgeClient.presets.duplicate(preset.id);
+											return null;
+										}),
+								)}
+								{actionRow(
+									ts("brandPresets.export"),
+									() =>
+										void runFileAction(async () => {
+											const { saved } = await nativeBridgeClient.presets.exportToDialog(preset.id);
+											return saved ? ts("brandPresets.exported") : null;
+										}),
+								)}
 								{actionRow(ts(revealLabelKey()), () => void runReveal(preset.id))}
 								{actionRow(ts("stylePresets.rename"), () => {
 									resetInline();
@@ -422,94 +518,113 @@ export function StylePresetsMenu() {
 	const factoryActive = activeId === FACTORY_STYLE_PRESET_ID;
 
 	return (
-		<Popover open={open} onOpenChange={onOpenChange}>
-			<PopoverTrigger asChild>
-				<button
-					type="button"
-					className={topbarStyles.ghostBtn}
-					aria-expanded={open}
-					disabled={!hasDocument}
-				>
-					<SwatchBook size={15} />
-					{ts("stylePresets.button")}
-				</button>
-			</PopoverTrigger>
-			<PopoverContent
-				align="end"
-				sideOffset={6}
-				collisionPadding={12}
-				animated={false}
-				className="w-auto border-0 bg-transparent p-0 shadow-none"
-				onEscapeKeyDown={(event) => {
-					// Escape backs out of the inline editor it was pressed in, not out of the menu.
-					if (mode.kind !== "idle") {
-						event.preventDefault();
-						resetInline();
-					}
-				}}
-			>
-				<div
-					className={styles.actionMenu}
-					role="menu"
-					aria-label={ts("stylePresets.menuLabel")}
-					aria-busy={loading}
-				>
-					<div className={styles.actionMenuGroup}>{ts("stylePresets.menuLabel")}</div>
+		<>
+			{editor ? (
+				<BrandPresetDialog
+					title={ts(editor.id ? "brandPresets.editTitle" : "brandPresets.newTitle")}
+					initial={editor.draft}
+					onClose={() => setEditor(null)}
+					onSave={saveEditor}
+				/>
+			) : null}
+			<Popover open={open} onOpenChange={onOpenChange}>
+				<PopoverTrigger asChild>
 					<button
 						type="button"
-						role="menuitemradio"
-						aria-checked={factoryActive}
-						key={FACTORY_STYLE_PRESET_ID}
-						className={rowClass(factoryActive)}
-						onClick={() => void apply(factory, ts("stylePresets.factoryName"))}
+						className={topbarStyles.ghostBtn}
+						aria-expanded={open}
+						disabled={!hasDocument}
 					>
-						<span className={styles.presetCheck} aria-hidden="true">
-							{factoryActive ? <Check size={12} /> : null}
-						</span>
-						<span className={styles.actionMenuMain}>{ts("stylePresets.factoryName")}</span>
-						<span className={styles.actionMenuCount}>{ts("stylePresets.factoryBadge")}</span>
+						<SwatchBook size={15} />
+						{ts("stylePresets.button")}
 					</button>
-					{loading && presets.length === 0 ? (
-						<div className={styles.presetStatus}>
-							<Loader2 size={12} className="animate-spin" aria-hidden="true" />
-						</div>
-					) : loadFailed ? (
-						<div className={styles.presetStatus} role="alert">
-							{ts("stylePresets.loadFailed")}
-						</div>
-					) : presets.length === 0 ? (
-						<div className={styles.presetStatus}>{ts("stylePresets.empty")}</div>
-					) : (
-						presets.map(renderUserPreset)
-					)}
-					<div className={styles.presetDivider} />
-					{mode.kind === "create" ? (
-						<NameForm
-							initialName=""
-							placeholder={ts("stylePresets.namePlaceholder")}
-							saveLabel={ts("stylePresets.save")}
-							cancelLabel={tc("actions.cancel")}
-							error={formError}
-							busy={busy}
-							onSubmit={(name) => void submitCreate(name)}
-							onCancel={resetInline}
-						/>
-					) : (
+				</PopoverTrigger>
+				<PopoverContent
+					align="end"
+					sideOffset={6}
+					collisionPadding={12}
+					animated={false}
+					className="w-auto border-0 bg-transparent p-0 shadow-none"
+					onEscapeKeyDown={(event) => {
+						// Escape backs out of the inline editor it was pressed in, not out of the menu.
+						if (mode.kind !== "idle") {
+							event.preventDefault();
+							resetInline();
+						}
+					}}
+				>
+					<div
+						className={styles.actionMenu}
+						role="menu"
+						aria-label={ts("stylePresets.menuLabel")}
+						aria-busy={loading}
+					>
+						<div className={styles.actionMenuGroup}>{ts("stylePresets.menuLabel")}</div>
 						<button
 							type="button"
-							role="menuitem"
-							className={styles.actionMenuRow}
-							onClick={() => {
-								resetInline();
-								setExpandedId(null);
-								setMode({ kind: "create" });
-							}}
+							role="menuitemradio"
+							aria-checked={factoryActive}
+							key={FACTORY_STYLE_PRESET_ID}
+							className={rowClass(factoryActive)}
+							onClick={() => void apply(factory, ts("stylePresets.factoryName"))}
 						>
-							<span className={styles.presetActionLabel}>{ts("stylePresets.create")}</span>
+							<span className={styles.presetCheck} aria-hidden="true">
+								{factoryActive ? <Check size={12} /> : null}
+							</span>
+							<span className={styles.actionMenuMain}>{ts("stylePresets.factoryName")}</span>
+							<span className={styles.actionMenuCount}>{ts("stylePresets.factoryBadge")}</span>
 						</button>
-					)}
-				</div>
-			</PopoverContent>
-		</Popover>
+						{loading && presets.length === 0 ? (
+							<div className={styles.presetStatus}>
+								<Loader2 size={12} className="animate-spin" aria-hidden="true" />
+							</div>
+						) : loadFailed ? (
+							<div className={styles.presetStatus} role="alert">
+								{ts("stylePresets.loadFailed")}
+							</div>
+						) : presets.length === 0 ? (
+							<div className={styles.presetStatus}>{ts("stylePresets.empty")}</div>
+						) : (
+							presets.map(renderUserPreset)
+						)}
+						<div className={styles.presetDivider} />
+						{mode.kind === "create" ? (
+							<NameForm
+								initialName=""
+								placeholder={ts("stylePresets.namePlaceholder")}
+								saveLabel={ts("stylePresets.save")}
+								cancelLabel={tc("actions.cancel")}
+								error={formError}
+								busy={busy}
+								onSubmit={(name) => void submitCreate(name)}
+								onCancel={resetInline}
+							/>
+						) : (
+							<button
+								type="button"
+								role="menuitem"
+								className={styles.actionMenuRow}
+								onClick={() => {
+									resetInline();
+									setExpandedId(null);
+									setMode({ kind: "create" });
+								}}
+							>
+								<span className={styles.presetActionLabel}>{ts("stylePresets.create")}</span>
+							</button>
+						)}
+						{actionRow(ts("brandPresets.fromScratch"), () => openEditor())}
+						{actionRow(
+							ts("brandPresets.import"),
+							() =>
+								void runFileAction(async () => {
+									const preset = await nativeBridgeClient.presets.importFromDialog();
+									return preset ? ts("brandPresets.imported", { name: preset.name }) : null;
+								}),
+						)}
+					</div>
+				</PopoverContent>
+			</Popover>
+		</>
 	);
 }

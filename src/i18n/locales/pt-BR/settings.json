@@ -138,8 +138,8 @@
 		"shadowStrong": "Forte"
 	},
 	"stylePresets": {
-		"button": "Predefinições",
-		"menuLabel": "Predefinições de estilo",
+		"button": "Predefinições de marca",
+		"menuLabel": "Predefinições de marca",
 		"factoryName": "OpenScreen",
 		"factoryBadge": "Integrada",
 		"empty": "Nenhuma predefinição salva",
@@ -490,5 +490,35 @@
 		"copySuffix": "cópia",
 		"empty": "Nenhum gradiente salvo ainda.",
 		"storageFailed": "Não foi possível salvar a lista de gradientes."
+	},
+	"brandPresets": {
+		"includes": "Esta predefinição aplica",
+		"groupVisual": "Estilo visual",
+		"groupCursorZoom": "Cursor e zoom",
+		"groupWebcam": "Webcam",
+		"groupExport": "Configurações de exportação",
+		"groupCapture": "Captura e recorte",
+		"applyOnly": "Aplicar só: {{group}}",
+		"edit": "Editar…",
+		"duplicate": "Duplicar",
+		"export": "Exportar para arquivo…",
+		"import": "Importar predefinição…",
+		"fromScratch": "Nova predefinição do zero…",
+		"editTitle": "Editar predefinição de marca",
+		"newTitle": "Nova predefinição de marca",
+		"exported": "Predefinição exportada",
+		"imported": "“{{name}}” importada",
+		"autoZoom": "Zoom automático",
+		"followCursor": "O zoom segue o cursor",
+		"showWebcam": "Mostrar webcam",
+		"format": "Formato do arquivo",
+		"edgeCorrection": "Corrigir bordas pretas da captura",
+		"cropEnabled": "Recortar novas gravações",
+		"inset": {
+			"top": "Superior (px)",
+			"bottom": "Inferior (px)",
+			"left": "Esquerda (px)",
+			"right": "Direita (px)"
+		}
 	}
 }

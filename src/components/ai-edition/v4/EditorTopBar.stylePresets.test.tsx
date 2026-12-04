@@ -130,8 +130,8 @@ function renderPane() {
 }
 
 async function openMenu() {
-	fireEvent.click(screen.getByRole("button", { name: "Presets" }));
-	const menu = await screen.findByRole("menu", { name: "Style presets" });
+	fireEvent.click(screen.getByRole("button", { name: "Brand Presets" }));
+	const menu = await screen.findByRole("menu", { name: "Brand Presets" });
 	await waitFor(() => expect(menu).toHaveAttribute("aria-busy", "false"));
 	return menu;
 }
@@ -261,7 +261,7 @@ describe("Presets menu in the editor top bar", () => {
 		openRowActions("Warm");
 		fireEvent.click(screen.getByRole("menuitem", { name: "Rename" }));
 		// Warm's row is a name form now, so the mark sits on the twin that still matches.
-		const checked = within(screen.getByRole("menu", { name: "Style presets" }))
+		const checked = within(screen.getByRole("menu", { name: "Brand Presets" }))
 			.getAllByRole("menuitemradio")
 			.filter((row) => row.getAttribute("aria-checked") === "true");
 		expect(checked.map((row) => row.textContent)).toEqual(["Twin"]);
@@ -292,6 +292,8 @@ describe("Presets menu in the editor top bar", () => {
 			expect(state.presets.create).toHaveBeenCalledWith(
 				"My look",
 				stylePresetAppearanceFromSettings(DEFAULT_EDITOR_SETTINGS),
+				// Fork: a preset saved from the menu is a Brand Preset.
+				expect.objectContaining({ version: 1 }),
 			),
 		);
 		expect(await screen.findByRole("menuitemradio", { name: "My look" })).toBeInTheDocument();
@@ -481,7 +483,9 @@ describe("Presets menu and the bar's drag region", () => {
 
 	it("puts the bar under the no-drag rule while it is open", async () => {
 		renderPane();
-		const bar = screen.getByRole("button", { name: "Presets" }).closest("header") as HTMLElement;
+		const bar = screen
+			.getByRole("button", { name: "Brand Presets" })
+			.closest("header") as HTMLElement;
 		expect(bar.matches(condition)).toBe(false);
 		await openMenu();
 		expect(bar.matches(condition)).toBe(true);

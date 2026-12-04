@@ -138,8 +138,8 @@
 		"shadowStrong": "Mocny"
 	},
 	"stylePresets": {
-		"button": "Gotowe ustawienia",
-		"menuLabel": "Gotowe ustawienia stylu",
+		"button": "Presety marki",
+		"menuLabel": "Presety marki",
 		"factoryName": "OpenScreen",
 		"factoryBadge": "Wbudowane",
 		"empty": "Brak zapisanych ustawień",
@@ -490,5 +490,35 @@
 		"copySuffix": "kopia",
 		"empty": "Brak zapisanych gradientów.",
 		"storageFailed": "Nie udało się zapisać listy gradientów."
+	},
+	"brandPresets": {
+		"includes": "Ten preset stosuje",
+		"groupVisual": "Styl wizualny",
+		"groupCursorZoom": "Kursor i przybliżenie",
+		"groupWebcam": "Kamera",
+		"groupExport": "Ustawienia eksportu",
+		"groupCapture": "Przechwytywanie i kadrowanie",
+		"applyOnly": "Zastosuj tylko: {{group}}",
+		"edit": "Edytuj…",
+		"duplicate": "Duplikuj",
+		"export": "Eksportuj do pliku…",
+		"import": "Importuj preset…",
+		"fromScratch": "Nowy preset od zera…",
+		"editTitle": "Edytuj preset marki",
+		"newTitle": "Nowy preset marki",
+		"exported": "Wyeksportowano preset",
+		"imported": "Zaimportowano „{{name}}”",
+		"autoZoom": "Automatyczne przybliżenie",
+		"followCursor": "Przybliżenie podąża za kursorem",
+		"showWebcam": "Pokaż kamerę",
+		"format": "Format pliku",
+		"edgeCorrection": "Koryguj czarne krawędzie",
+		"cropEnabled": "Kadruj nowe nagrania",
+		"inset": {
+			"top": "Góra (px)",
+			"bottom": "Dół (px)",
+			"left": "Lewo (px)",
+			"right": "Prawo (px)"
+		}
 	}
 }

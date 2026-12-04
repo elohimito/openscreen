@@ -138,8 +138,8 @@
 		"shadowStrong": "Сильная"
 	},
 	"stylePresets": {
-		"button": "Пресеты",
-		"menuLabel": "Пресеты стиля",
+		"button": "Фирменные пресеты",
+		"menuLabel": "Фирменные пресеты",
 		"factoryName": "OpenScreen",
 		"factoryBadge": "Встроенный",
 		"empty": "Сохранённых пресетов пока нет",
@@ -490,5 +490,35 @@
 		"copySuffix": "копия",
 		"empty": "Сохранённых градиентов пока нет.",
 		"storageFailed": "Не удалось сохранить список градиентов."
+	},
+	"brandPresets": {
+		"includes": "Пресет применяет",
+		"groupVisual": "Оформление",
+		"groupCursorZoom": "Курсор и масштаб",
+		"groupWebcam": "Веб-камера",
+		"groupExport": "Настройки экспорта",
+		"groupCapture": "Захват и обрезка",
+		"applyOnly": "Применить только: {{group}}",
+		"edit": "Изменить…",
+		"duplicate": "Дублировать",
+		"export": "Экспортировать в файл…",
+		"import": "Импортировать пресет…",
+		"fromScratch": "Новый пресет с нуля…",
+		"editTitle": "Изменить фирменный пресет",
+		"newTitle": "Новый фирменный пресет",
+		"exported": "Пресет экспортирован",
+		"imported": "Импортировано «{{name}}»",
+		"autoZoom": "Автомасштаб",
+		"followCursor": "Масштаб следует за курсором",
+		"showWebcam": "Показывать веб-камеру",
+		"format": "Формат файла",
+		"edgeCorrection": "Исправлять чёрные края захвата",
+		"cropEnabled": "Обрезать новые записи",
+		"inset": {
+			"top": "Сверху (px)",
+			"bottom": "Снизу (px)",
+			"left": "Слева (px)",
+			"right": "Справа (px)"
+		}
 	}
 }

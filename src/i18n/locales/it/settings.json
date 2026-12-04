@@ -138,8 +138,8 @@
 		"shadowStrong": "Forte"
 	},
 	"stylePresets": {
-		"button": "Preset",
-		"menuLabel": "Preset di stile",
+		"button": "Preset del marchio",
+		"menuLabel": "Preset del marchio",
 		"factoryName": "OpenScreen",
 		"factoryBadge": "Integrato",
 		"empty": "Nessun preset salvato",
@@ -490,5 +490,35 @@
 		"copySuffix": "copia",
 		"empty": "Nessuna sfumatura salvata.",
 		"storageFailed": "Impossibile salvare l’elenco delle sfumature."
+	},
+	"brandPresets": {
+		"includes": "Questo preset applica",
+		"groupVisual": "Stile visivo",
+		"groupCursorZoom": "Cursore e zoom",
+		"groupWebcam": "Webcam",
+		"groupExport": "Impostazioni di esportazione",
+		"groupCapture": "Acquisizione e ritaglio",
+		"applyOnly": "Applica solo: {{group}}",
+		"edit": "Modifica…",
+		"duplicate": "Duplica",
+		"export": "Esporta su file…",
+		"import": "Importa preset…",
+		"fromScratch": "Nuovo preset da zero…",
+		"editTitle": "Modifica preset del marchio",
+		"newTitle": "Nuovo preset del marchio",
+		"exported": "Preset esportato",
+		"imported": "Importato «{{name}}»",
+		"autoZoom": "Zoom automatico",
+		"followCursor": "Lo zoom segue il cursore",
+		"showWebcam": "Mostra webcam",
+		"format": "Formato file",
+		"edgeCorrection": "Correggi i bordi neri di acquisizione",
+		"cropEnabled": "Ritaglia le nuove registrazioni",
+		"inset": {
+			"top": "Alto (px)",
+			"bottom": "Basso (px)",
+			"left": "Sinistra (px)",
+			"right": "Destra (px)"
+		}
 	}
 }

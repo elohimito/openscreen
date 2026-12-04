@@ -1,0 +1,76 @@
+.thumb {
+	position: relative;
+	display: inline-block;
+	flex: none;
+	height: 24px;
+	overflow: hidden;
+	border: 1px solid var(--border);
+	border-radius: 5px;
+}
+/* The recording itself: a stand-in, the same in both themes because exports are. */
+.thumbScreen {
+	position: absolute;
+	background: #f4f5f7;
+}
+.preview {
+	display: flex;
+	justify-content: center;
+	margin-bottom: 12px;
+}
+.preview > span {
+	height: 120px;
+}
+.form {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+	/* The pane controls bring their own side inset. */
+	margin: 0 calc(-1 * var(--sp-4));
+}
+.section {
+	margin: 14px var(--sp-4) 6px;
+	font: 600 14px/1.3 var(--font-display);
+	color: var(--fg);
+}
+.row {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+	margin: 4px var(--sp-4);
+	font: 500 var(--fs-app) var(--font-body);
+	color: var(--fg-2);
+}
+.row > select,
+.row > input {
+	width: 160px;
+}
+.groups {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 12px;
+	margin: 4px var(--sp-4);
+	font: 400 13px var(--font-body);
+	color: var(--fg-2);
+}
+.groups label {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+}
+.insets {
+	display: grid;
+	grid-template-columns: repeat(4, minmax(0, 1fr));
+	gap: 8px;
+	margin: 4px var(--sp-4);
+	font: 400 12px var(--font-body);
+	color: var(--muted);
+}
+.insets input {
+	width: 100%;
+}
+.error {
+	margin: 8px var(--sp-4);
+	font: 400 13px var(--font-body);
+	color: var(--danger);
+}

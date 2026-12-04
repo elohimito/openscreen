@@ -138,8 +138,8 @@
 		"shadowStrong": "Güçlü"
 	},
 	"stylePresets": {
-		"button": "Ön ayarlar",
-		"menuLabel": "Stil ön ayarları",
+		"button": "Marka hazır ayarları",
+		"menuLabel": "Marka hazır ayarları",
 		"factoryName": "OpenScreen",
 		"factoryBadge": "Yerleşik",
 		"empty": "Henüz kayıtlı ön ayar yok",
@@ -490,5 +490,35 @@
 		"copySuffix": "kopya",
 		"empty": "Henüz kayıtlı gradyan yok.",
 		"storageFailed": "Gradyan listesi kaydedilemedi."
+	},
+	"brandPresets": {
+		"includes": "Bu hazır ayar şunları uygular",
+		"groupVisual": "Görsel stil",
+		"groupCursorZoom": "İmleç ve yakınlaştırma",
+		"groupWebcam": "Web kamerası",
+		"groupExport": "Dışa aktarma ayarları",
+		"groupCapture": "Yakalama ve kırpma",
+		"applyOnly": "Yalnızca uygula: {{group}}",
+		"edit": "Düzenle…",
+		"duplicate": "Çoğalt",
+		"export": "Dosyaya aktar…",
+		"import": "Hazır ayar içe aktar…",
+		"fromScratch": "Sıfırdan yeni hazır ayar…",
+		"editTitle": "Marka hazır ayarını düzenle",
+		"newTitle": "Yeni marka hazır ayarı",
+		"exported": "Hazır ayar dışa aktarıldı",
+		"imported": "“{{name}}” içe aktarıldı",
+		"autoZoom": "Otomatik yakınlaştırma",
+		"followCursor": "Yakınlaştırma imleci izler",
+		"showWebcam": "Web kamerasını göster",
+		"format": "Dosya biçimi",
+		"edgeCorrection": "Siyah yakalama kenarlarını düzelt",
+		"cropEnabled": "Yeni kayıtları kırp",
+		"inset": {
+			"top": "Üst (px)",
+			"bottom": "Alt (px)",
+			"left": "Sol (px)",
+			"right": "Sağ (px)"
+		}
 	}
 }

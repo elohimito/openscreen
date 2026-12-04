@@ -138,8 +138,8 @@
 		"shadowStrong": "Sterk"
 	},
 	"stylePresets": {
-		"button": "Presets",
-		"menuLabel": "Stijlpresets",
+		"button": "Merkvoorinstellingen",
+		"menuLabel": "Merkvoorinstellingen",
 		"factoryName": "OpenScreen",
 		"factoryBadge": "Ingebouwd",
 		"empty": "Nog geen opgeslagen presets",
@@ -490,5 +490,35 @@
 		"copySuffix": "kopie",
 		"empty": "Nog geen opgeslagen verlopen.",
 		"storageFailed": "De lijst met verlopen kon niet worden opgeslagen."
+	},
+	"brandPresets": {
+		"includes": "Deze voorinstelling past toe",
+		"groupVisual": "Visuele stijl",
+		"groupCursorZoom": "Cursor en zoom",
+		"groupWebcam": "Webcam",
+		"groupExport": "Exportinstellingen",
+		"groupCapture": "Opname en bijsnijden",
+		"applyOnly": "Alleen toepassen: {{group}}",
+		"edit": "Bewerken…",
+		"duplicate": "Dupliceren",
+		"export": "Naar bestand exporteren…",
+		"import": "Voorinstelling importeren…",
+		"fromScratch": "Nieuwe voorinstelling vanaf nul…",
+		"editTitle": "Merkvoorinstelling bewerken",
+		"newTitle": "Nieuwe merkvoorinstelling",
+		"exported": "Voorinstelling geëxporteerd",
+		"imported": "‘{{name}}’ geïmporteerd",
+		"autoZoom": "Automatisch zoomen",
+		"followCursor": "Zoom volgt de cursor",
+		"showWebcam": "Webcam tonen",
+		"format": "Bestandsindeling",
+		"edgeCorrection": "Zwarte opnameranden corrigeren",
+		"cropEnabled": "Nieuwe opnamen bijsnijden",
+		"inset": {
+			"top": "Boven (px)",
+			"bottom": "Onder (px)",
+			"left": "Links (px)",
+			"right": "Rechts (px)"
+		}
 	}
 }

@@ -138,8 +138,8 @@
 		"shadowStrong": "Stark"
 	},
 	"stylePresets": {
-		"button": "Vorgaben",
-		"menuLabel": "Stil-Vorgaben",
+		"button": "Markenvorlagen",
+		"menuLabel": "Markenvorlagen",
 		"factoryName": "OpenScreen",
 		"factoryBadge": "Integriert",
 		"empty": "Noch keine Vorgaben gespeichert",
@@ -490,5 +490,35 @@
 		"copySuffix": "Kopie",
 		"empty": "Noch keine gespeicherten Verläufe.",
 		"storageFailed": "Die Verlaufsliste konnte nicht gespeichert werden."
+	},
+	"brandPresets": {
+		"includes": "Diese Vorlage wendet an",
+		"groupVisual": "Gestaltung",
+		"groupCursorZoom": "Cursor und Zoom",
+		"groupWebcam": "Webcam",
+		"groupExport": "Exporteinstellungen",
+		"groupCapture": "Aufnahme und Zuschnitt",
+		"applyOnly": "Nur anwenden: {{group}}",
+		"edit": "Bearbeiten…",
+		"duplicate": "Duplizieren",
+		"export": "In Datei exportieren…",
+		"import": "Vorlage importieren…",
+		"fromScratch": "Neue Vorlage von Grund auf…",
+		"editTitle": "Markenvorlage bearbeiten",
+		"newTitle": "Neue Markenvorlage",
+		"exported": "Vorlage exportiert",
+		"imported": "„{{name}}“ importiert",
+		"autoZoom": "Automatischer Zoom",
+		"followCursor": "Zoom folgt dem Cursor",
+		"showWebcam": "Webcam anzeigen",
+		"format": "Dateiformat",
+		"edgeCorrection": "Schwarze Aufnahmeränder korrigieren",
+		"cropEnabled": "Neue Aufnahmen zuschneiden",
+		"inset": {
+			"top": "Oben (px)",
+			"bottom": "Unten (px)",
+			"left": "Links (px)",
+			"right": "Rechts (px)"
+		}
 	}
 }
