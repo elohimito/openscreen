@@ -5,20 +5,32 @@
 Recording a single window on macOS (seen with Chrome) can leave dark corners and a thin black line
 along the right edge.
 
-## Likely cause (from reading the code, not yet measured)
+## Cause: corners measured, right-edge line not reproduced
 
-- `CaptureSizing.captureOutputSize` in the ScreenCaptureKit helper rounds and then forces even
-  width and height, each axis on its own. The buffer's aspect can differ from the window's by about
-  a pixel. With aspect preserved, the leftover column or row is empty, which encodes as black.
-- macOS windows have rounded corners. The pixels outside them are transparent, and the video format
-  has no alpha, so they become black.
+Probe run on the target Mac (Apple M1 Max, macOS 26, scale 2) on 2026-12-04, five window sizes,
+aspect preservation on and off:
+
+| Finding | Result |
+| --- | --- |
+| Black corners | **Confirmed.** The corner pixels are transparent (alpha 0) with 8 to 10 px of dark diagonal. The video format has no alpha, so they record as black. |
+| Black column or row | **Not reproduced.** None at any size, including two where the buffer was scaled down and rounded. The right edge read pure white. |
+
+The earlier guess, that rounding the buffer size leaves an empty column, is therefore unsupported.
+The probe differs from the recorder: it takes single RGB screenshots of its own plain window, while
+the recorder streams 4:2:0 video, usually of another app's window. A right-edge line seen in a real
+Chrome recording could come from either difference. Keep such a recording to measure it.
 
 ## Why capture was not changed
 
-The cause is unverified. The obvious change (stop preserving aspect ratio) would stretch the picture
-if the window is resized during a take. The fork ships a non-destructive correction instead.
+Window corners really are transparent, so there is no capture setting to correct them, and the line
+has no confirmed cause. The fork corrects both non-destructively: rounder frame corners cover the
+black ones, and a small crop removes a line.
 
-## To confirm on your Mac
+With the Rife example (padding 18, roundness 18), covering corners of this size keeps roundness at
+about 20 for a window 1500 points wide, but raises it to about 30 for a 900 point window, because
+a smaller window is enlarged more.
+
+## Running the probe again
 
 1. System Settings > Privacy & Security > Screen & System Audio Recording: allow your terminal.
 2. Quit and reopen the terminal.
@@ -29,9 +41,7 @@ if the window is resized during a take. The fork ships a non-destructive correct
    ```
 
 It captures only a white window it creates itself, at several sizes, and prints black column and row
-counts and corner depth with aspect preservation on and off. Black columns or rows with
-`preserveAspect=true` and none with `false` confirm the first cause. A nonzero `cornerDiag` in both
-confirms the second. Needs macOS 14 or later.
+counts and corner depth with aspect preservation on and off. Needs macOS 14 or later.
 
 ## Using the correction
 
