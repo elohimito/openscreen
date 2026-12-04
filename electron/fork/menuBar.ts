@@ -2,10 +2,17 @@
 // updateTrayMenu hand over to this on darwin, so there is never a second icon.
 
 import path from "node:path";
-import { Menu, type MenuItemConstructorOptions, nativeImage, Tray } from "electron";
+import {
+	Menu,
+	type MenuItemConstructorOptions,
+	nativeImage,
+	systemPreferences,
+	Tray,
+} from "electron";
 import { type RecorderStatus, recorderPhase } from "../../src/lib/fork/recorder";
 import { forkT } from "./i18n";
 import { menuBarStatusLabel, menuBarTitle } from "./menuBarModel";
+import { seedMenuBarPosition } from "./menuBarPosition";
 
 export interface MenuBarDeps {
 	/** The folder of the public assets. */
@@ -49,6 +56,7 @@ export class MenuBarIcon {
 	}
 
 	private create(): Tray {
+		seedMenuBarPosition(systemPreferences);
 		const tray = new Tray(this.image(false));
 		// No setContextMenu: a menu built at click time has current presets, projects and
 		// clock, and does not need rebuilding every second of a take.

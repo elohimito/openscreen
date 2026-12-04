@@ -50,6 +50,11 @@ Last updated 2026-12-04. Target machine: Apple M1 Max, arm64.
 
 ## Known issues
 
+- Menu bar icon hidden under the camera notch on a full menu bar (seen 2026-12-04, M1 Max:
+  icon at x 881, notch 771-956). New builds ask for a spot near the right end until the user
+  places it; checked with a test build (x 1342). The installed app got the same saved position
+  by hand and shows it after a restart.
+
 - Black corners are confirmed as transparent window corners. The right-edge line was not
   reproduced and its cause is unknown. Capture code is unchanged. See [capture-edges.md](capture-edges.md).
 - Beside saturated content, one slightly tinted pixel column can remain after correction.
