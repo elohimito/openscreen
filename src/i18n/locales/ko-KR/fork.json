@@ -1,0 +1,138 @@
+{
+	"menu": {
+		"statusIdle": "Ready to record",
+		"statusRecording": "Recording {{time}}",
+		"statusPaused": "Paused at {{time}}",
+		"statusCountdown": "Starting recording…",
+		"statusSaving": "Saving recording…",
+		"pausedTitle": "Paused {{time}}",
+		"startRecording": "Start Recording",
+		"recordScreen": "Record Entire Screen",
+		"recordWindow": "Record a Window…",
+		"pause": "Pause Recording",
+		"resume": "Resume Recording",
+		"stopRecording": "Stop Recording",
+		"brandPreset": "Brand Preset for New Recordings",
+		"presetNone": "None",
+		"openMain": "Open OpenScreen",
+		"openLatest": "Open Most Recent Recording",
+		"recentProjects": "Recent Projects",
+		"noProjects": "No projects yet",
+		"untitled": "Untitled project",
+		"display": "Display {{number}}",
+		"settings": "Settings…",
+		"quit": "Quit OpenScreen Completely"
+	},
+	"dialogs": {
+		"closeEditor": "Starting a recording closes the editor.",
+		"closeEditorDetail": "Cancel if an export is still running.",
+		"closeEditorConfirm": "Close Editor and Continue",
+		"cancel": "Cancel",
+		"unsaved": "Save your project first, then try again.",
+		"busy": "This is not available while a recording is in progress.",
+		"noRecording": "No recording was found.",
+		"failed": "That could not be completed."
+	},
+	"settings": {
+		"title": "Settings",
+		"sections": {
+			"general": "General",
+			"appearance": "Appearance",
+			"recording": "Recording",
+			"shortcuts": "Keyboard Shortcuts",
+			"presets": "Brand Presets",
+			"export": "Export",
+			"advanced": "Advanced",
+			"about": "About and Updates"
+		},
+		"saveFailed": "The setting could not be saved.",
+		"general": {
+			"language": "Language",
+			"showMenuBarIcon": "Show menu bar icon",
+			"showDockIcon": "Show Dock icon when no window is open",
+			"showDockIconHelp": "The Dock icon is always shown while a window is open.",
+			"autoHideDockIcon": "Hide the Dock icon automatically when all windows are closed",
+			"keepRunningOnClose": "Keep running when the main window is closed",
+			"launchAtLogin": "Launch at login",
+			"launchAtLoginUnavailable": "Available in the installed app only.",
+			"launchAtLoginPending": "The system has not enabled the login item. Check System Settings, General, Login Items.",
+			"launchHidden": "Start silently in the menu bar",
+			"openWindowOnDockClick": "Open the main window when the Dock icon is clicked",
+			"reachability": "With the menu bar icon off, the Dock icon stays visible so the app can always be reached."
+		},
+		"appearance": {
+			"theme": "Appearance",
+			"system": "System",
+			"light": "Light",
+			"dark": "Dark",
+			"help": "Recordings, backgrounds, brand colors and exports are not affected."
+		},
+		"recording": {
+			"systemAudio": "Record system audio",
+			"editableCursor": "Editable cursor",
+			"hideDesktopIcons": "Hide desktop icons while recording",
+			"autoZoom": "Auto-zoom after recording",
+			"folder": "Recordings folder",
+			"chooseFolder": "Choose…",
+			"resetFolder": "Use default",
+			"folderFailed": "The recordings folder could not be changed."
+		},
+		"shortcuts": {
+			"global": "Global shortcuts",
+			"globalHelp": "These work while other apps are in front. Click a shortcut, then press the keys. Press Escape to cancel.",
+			"unavailable": "This session does not allow global shortcuts.",
+			"actions": {
+				"startRecording": "Start recording",
+				"stopRecording": "Stop recording",
+				"togglePause": "Pause or resume recording",
+				"openSourceSelector": "Open the recording source selector",
+				"showMainWindow": "Show the main window"
+			},
+			"notSet": "Not set",
+			"capture": "Press keys…",
+			"clear": "Clear",
+			"notRegistered": "Not active: the system refused to register it. Another app may be using it.",
+			"errors": {
+				"needsModifier": "Include Command or Option, or use a function key.",
+				"reservedSystem": "macOS uses this shortcut.",
+				"reservedApp": "OpenScreen already uses this shortcut.",
+				"conflictGlobal": "Already used by: {{action}}",
+				"conflictInApp": "Already used by the in-app shortcut: {{action}}",
+				"registrationFailed": "The system refused to register this shortcut.",
+				"controlKey": "The Control key is not supported. Use Command or Option."
+			},
+			"inApp": "In-app shortcuts",
+			"editInApp": "Edit in-app shortcuts…"
+		},
+		"presets": {
+			"default": "Preset new recordings start from",
+			"none": "None",
+			"empty": "No presets saved yet. Create one from the editor.",
+			"reveal": "Show presets folder",
+			"loadFailed": "The presets could not be loaded."
+		},
+		"export": {
+			"format": "Default format",
+			"quality": "Default quality",
+			"qualityMedium": "720p",
+			"qualityGood": "1080p",
+			"qualitySource": "Source",
+			"help": "These are the starting choices of the export dialog."
+		},
+		"advanced": {
+			"saveDiagnostics": "Save diagnostics…",
+			"permissions": "macOS permissions…",
+			"openRecordings": "Open recordings folder"
+		},
+		"about": {
+			"version": "Version",
+			"build": "Build",
+			"packaged": "Packaged app",
+			"development": "Development run",
+			"system": "System",
+			"runtime": "Runtime",
+			"copy": "Copy details",
+			"copied": "Copied"
+		}
+	}
+}
