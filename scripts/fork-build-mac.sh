@@ -28,6 +28,7 @@ npm run licenses:generate
 if [ "${1:-}" = "--dir" ]; then
 	npx electron-builder --config electron-builder.custom.json5 --mac --"$eb_arch" --dir
 else
-	npx electron-builder --config electron-builder.custom.json5 --mac --"$eb_arch"
+	# The target is named so that it replaces the config list, which also asks for the other arch.
+	npx electron-builder --config electron-builder.custom.json5 --mac dmg --"$eb_arch"
 fi
 ls -d release/*/
