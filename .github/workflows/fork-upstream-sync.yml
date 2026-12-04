@@ -1,0 +1,121 @@
+name: Fork - upstream sync
+
+# Fork-only. Mirrors upstream main into `main` (fast-forward only) and keeps one
+# pull request open that offers the new upstream commits to `custom`. It never
+# merges that pull request. See docs/fork/upstream-sync.md.
+#
+# Schedules only run from the default branch, which must be `custom`.
+on:
+  schedule:
+    # Daily, off the top of the hour: GitHub delays or drops runs queued at :00.
+    - cron: "23 6 * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: fork-upstream-sync
+  cancel-in-progress: false
+
+# SECURITY: the jobs that hold a write token (mirror, prepare, report) check out
+# only `custom` and run only scripts/fork/upstream-sync.sh, which moves git objects
+# and calls the API. Upstream code runs only in `checks`, which is read-only and
+# receives no secrets. Keep it that way.
+env:
+  REPO: ${{ github.repository }}
+  RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+
+jobs:
+  mirror:
+    name: Fast-forward main
+    if: github.repository != 'getopenscreen/openscreen'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+      issues: write
+    outputs:
+      upstream_sha: ${{ steps.mirror.outputs.upstream_sha }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: custom
+          fetch-depth: 0
+          persist-credentials: false
+      - id: mirror
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PUSH_TOKEN: ${{ secrets.FORK_SYNC_TOKEN || github.token }}
+          HAS_SYNC_PAT: ${{ secrets.FORK_SYNC_TOKEN != '' }}
+        run: bash scripts/fork/upstream-sync.sh mirror
+
+  prepare:
+    name: Create or update the sync PR
+    needs: mirror
+    # Also after a failed mirror: a diverged main does not stop upstream from
+    # being offered to custom, and a rejected push still has to be reported.
+    if: ${{ !cancelled() && needs.mirror.outputs.upstream_sha != '' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+      pull-requests: write
+      issues: write
+    outputs:
+      pr_number: ${{ steps.prepare.outputs.pr_number }}
+      head_sha: ${{ steps.prepare.outputs.head_sha }}
+      custom_sha: ${{ steps.prepare.outputs.custom_sha }}
+      conflicts: ${{ steps.prepare.outputs.conflicts }}
+      run_checks: ${{ steps.prepare.outputs.run_checks }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: custom
+          fetch-depth: 0
+          persist-credentials: false
+      - id: prepare
+        env:
+          # The PR is created with the automatic token on purpose: FORK_SYNC_TOKEN
+          # then needs no pull-request permission. Such a PR triggers no other
+          # workflow, which is why the checks are called below.
+          GH_TOKEN: ${{ github.token }}
+          PUSH_TOKEN: ${{ secrets.FORK_SYNC_TOKEN || github.token }}
+          HAS_SYNC_PAT: ${{ secrets.FORK_SYNC_TOKEN != '' }}
+          UPSTREAM_SHA: ${{ needs.mirror.outputs.upstream_sha }}
+        run: bash scripts/fork/upstream-sync.sh prepare
+
+  checks:
+    name: Check the merge result
+    needs: [mirror, prepare]
+    if: ${{ !cancelled() && needs.prepare.outputs.run_checks == 'true' }}
+    permissions:
+      contents: read
+    # No `secrets:` here. This runs upstream code.
+    uses: ./.github/workflows/fork-ci.yml
+    with:
+      ref: ${{ needs.prepare.outputs.custom_sha }}
+      merge_sha: ${{ needs.prepare.outputs.head_sha }}
+
+  report:
+    name: Report on the sync PR
+    needs: [mirror, prepare, checks]
+    if: ${{ !cancelled() && needs.prepare.outputs.pr_number != '' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pull-requests: write
+      statuses: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: custom
+          persist-credentials: false
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ needs.prepare.outputs.pr_number }}
+          HEAD_SHA: ${{ needs.prepare.outputs.head_sha }}
+          CUSTOM_SHA: ${{ needs.prepare.outputs.custom_sha }}
+          CONFLICTS: ${{ needs.prepare.outputs.conflicts }}
+          CHECKS_RESULT: ${{ needs.checks.result }}
+        run: bash scripts/fork/upstream-sync.sh report
