@@ -6,21 +6,34 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title></title>
     <script>
-      // Apply the stored theme before first paint — src/hooks/useTheme.ts
-      // does the same thing, but only once the editor's code-split chunk
-      // mounts and its useEffect runs. Left to that alone, a dark-theme
-      // user sees the CSS-token-driven UI (the Suspense fallback, etc.)
-      // flash light on every load, since design-tokens.css's :root:root
-      // block (light) applies until data-theme="dark" lands.
+      // The theme before first paint; src/lib/fork/appearance.ts takes over once loaded.
+      // In the app the media query already reflects the appearance setting; the old
+      // "openscreen-theme" choice counts until it has been carried over.
       try {
-        if (localStorage.getItem("openscreen-theme") === "dark") {
+        var legacy = localStorage.getItem("openscreen-appearance-synced")
+          ? null
+          : localStorage.getItem("openscreen-theme");
+        var chosen = localStorage.getItem("openscreen-appearance") || legacy;
+        var dark =
+          chosen === "dark" ||
+          (chosen !== "light" && window.matchMedia("(prefers-color-scheme: dark)").matches);
+        if (dark) {
           document.documentElement.setAttribute("data-theme", "dark");
           document.documentElement.classList.add("dark");
         }
       } catch {}
     </script>
+    <style>
+      html body {
+        margin: 0;
+        background: #eaeef3;
+      }
+      html[data-theme="dark"] body {
+        background: #09090b;
+      }
+    </style>
   </head>
-  <body style="background:#09090b;margin:0">
+  <body>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
