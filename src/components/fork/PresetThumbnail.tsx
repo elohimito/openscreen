@@ -12,8 +12,10 @@ function backgroundOf(wallpaper: string): string {
 /** A miniature of the composition: background, inset, corners and shadow. Decorative. */
 export function PresetThumbnail({ appearance }: { appearance: StylePresetAppearance }) {
 	const ratio = /^(\d+(?:\.\d+)?):(\d+(?:\.\d+)?)$/.exec(appearance.aspectRatio);
-	// The compositor's padding: the recording is scaled to 1 - 0.4 * padding about the centre.
-	const inset = `${appearance.padding * 0.2}%`;
+	// The compositor's padding (the recording is scaled to 1 - 0.4 * padding about the centre),
+	// plus a fixed margin: at this size a few percent would hide the background that tells
+	// presets apart.
+	const inset = `${12 + appearance.padding * 0.2}%`;
 	return (
 		<span
 			className={own.thumb}
@@ -27,7 +29,7 @@ export function PresetThumbnail({ appearance }: { appearance: StylePresetAppeara
 				className={own.thumbScreen}
 				style={{
 					inset,
-					borderRadius: appearance.padding > 0 ? Math.min(6, appearance.borderRadius / 12) : 0,
+					borderRadius: Math.min(6, appearance.borderRadius / 12),
 					boxShadow: `0 1px 4px rgb(0 0 0 / ${appearance.shadowIntensity * 0.6})`,
 				}}
 			/>

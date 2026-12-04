@@ -2,7 +2,7 @@
 	position: relative;
 	display: inline-block;
 	flex: none;
-	height: 24px;
+	height: 28px;
 	overflow: hidden;
 	border: 1px solid var(--border);
 	border-radius: 5px;
