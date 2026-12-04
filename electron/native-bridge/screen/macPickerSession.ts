@@ -312,6 +312,7 @@ export class MacPickerSession {
 	async present(
 		excludedWindowIds: number[],
 		hideDesktopIcons = false,
+		modes: readonly ("display" | "window")[] = ["display", "window"],
 	): Promise<MacPickerSelection | null> {
 		if (!(await this.start())) {
 			return null;
@@ -329,7 +330,7 @@ export class MacPickerSession {
 		const sent = this.send({
 			command: "present",
 			excludedWindowIds,
-			modes: ["display", "window"],
+			modes,
 			hideDesktopIcons,
 		});
 		if (sent) {

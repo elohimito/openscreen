@@ -22,6 +22,7 @@ import {
 	type NativeBridgeRequest,
 } from "../src/native/contracts";
 import type { UpdateBadge } from "./background-update";
+import { exposeForkApi } from "./fork/preload";
 import type { RecordingPrefs } from "./ipc/handlers";
 import type {
 	SttStatusEvent,
@@ -739,3 +740,5 @@ contextBridge.exposeInMainWorld("electronAPI", {
 		return () => ipcRenderer.removeListener("cli-stop-recording", listener);
 	},
 });
+
+exposeForkApi();

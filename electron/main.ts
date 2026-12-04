@@ -42,6 +42,8 @@ import { runCli } from "./cli/cliMain";
 import { disableHttpCacheForDevServer } from "./dev-http-cache";
 import { mainLogFile } from "./diagnostics/main-log-file";
 import { buildEditMenuSubmenu, type EditorUndoRedoChannel, routeEditorUndoRedo } from "./edit-menu";
+import { forkT } from "./fork/i18n";
+import { ForkIntegration } from "./fork/integration";
 import {
 	isGlobalShortcutAvailable,
 	loadAndRegisterGlobalShortcut,
@@ -210,6 +212,32 @@ const defaultTrayIcon = getTrayIcon(isMac ? "trayTemplate.png" : "openscreen.png
 if (isMac) defaultTrayIcon.setTemplateImage(true);
 const recordingTrayIcon = getTrayIcon("rec-button.png", trayIconSize);
 
+/** Appearance, macOS lifecycle, menu bar and recording shortcuts: see electron/fork/. */
+const fork = new ForkIntegration({
+	productName: PRODUCT_NAME,
+	assetDir: () => process.env.VITE_PUBLIC || RENDERER_DIST,
+	getMainWindow: () => mainWindow,
+	isEditorWindow,
+	showMainWindow,
+	openEditor: () => createEditorWindowWrapper(),
+	recordingState: () => ({
+		recording: isRecording,
+		preparing: recordingStartPending,
+		sourceName: selectedSourceName,
+	}),
+	hasUnsavedChanges: () => editorHasUnsavedChanges,
+	showMessageBox: (options) => showMessageBox(options),
+	trayItems: () => trayUtilityItems(),
+	showPermissions: showPermissionsWindow,
+});
+
+/** A closed window can be left behind now that closing one no longer ends the app. */
+function forgetWhenClosed(win: BrowserWindow) {
+	win.once("closed", () => {
+		if (mainWindow === win) mainWindow = null;
+	});
+}
+
 function createWindow() {
 	if (isWindowsUpdatePending()) return;
 	if (mainWindow && !mainWindow.isDestroyed()) {
@@ -217,6 +245,7 @@ function createWindow() {
 	}
 
 	mainWindow = createHudOverlayWindow();
+	forgetWhenClosed(mainWindow);
 }
 
 function showMainWindow() {
@@ -245,9 +274,14 @@ function isEditorWindow(window: BrowserWindow) {
 function sendEditorMenuAction(
 	channel: "menu-load-project" | "menu-save-project" | "menu-save-project-as" | "menu-new-project",
 ) {
-	let targetWindow = BrowserWindow.getFocusedWindow() ?? mainWindow;
+	const focused = BrowserWindow.getFocusedWindow();
+	// Not any focused window: with Settings in front, the editor behind it is still the target,
+	// and opening a second one would close it without asking about unsaved work.
+	let targetWindow = focused && isEditorWindow(focused) ? focused : mainWindow;
 
 	if (!targetWindow || targetWindow.isDestroyed() || !isEditorWindow(targetWindow)) {
+		// Opening the editor closes the HUD, and with it a take it is running or saving.
+		if (fork.isBusy()) return;
 		createEditorWindowWrapper();
 		targetWindow = mainWindow;
 		if (!targetWindow || targetWindow.isDestroyed()) return;
@@ -282,6 +316,11 @@ function setupApplicationMenu() {
 				{
 					role: "about",
 					label: mainT("common", "actions.about") || "About OpenScreen",
+				},
+				{
+					label: forkT("menu.settings"),
+					accelerator: "CmdOrCtrl+,",
+					click: () => fork.openSettings(),
 				},
 				{
 					label: mainT("common", "actions.permissions") || "Permissions…",
@@ -363,6 +402,11 @@ function setupApplicationMenu() {
 					? []
 					: [
 							{ type: "separator" as const },
+							{
+								label: forkT("menu.settings"),
+								accelerator: "CmdOrCtrl+,",
+								click: () => fork.openSettings(),
+							},
 							{
 								role: "quit" as const,
 								label: mainT("common", "actions.quit") || "Quit",
@@ -475,6 +519,11 @@ function setupApplicationMenu() {
 }
 
 function createTray() {
+	// macOS has one menu bar icon, owned by electron/fork/menuBar.ts.
+	if (isMac) {
+		fork.syncMenuBar();
+		return;
+	}
 	tray = new Tray(defaultTrayIcon);
 	tray.on("click", () => {
 		showMainWindow();
@@ -1014,7 +1063,83 @@ async function checkForUpdates(onVerdict?: () => void) {
 	}
 }
 
+/** The idle tray's own entries, shared with the macOS menu bar menu. */
+function trayUtilityItems(): Electron.MenuItemConstructorOptions[] {
+	return [
+		...(updateBadge
+			? [
+					{
+						label:
+							mainT("common", "actions.updateTo", { version: updateBadge.version }) ||
+							`Update to ${updateBadge.version}`,
+						click: runApplyUpdate,
+					},
+				]
+			: []),
+		// Omitted entirely where a package manager owns the update (Microsoft Store,
+		// Flathub, Snap, Nix): there the app is already kept current, and offering a
+		// GitHub download walks the user into a second, parallel installation.
+		...(canOfferUpdateCheck()
+			? [
+					{
+						label: mainT("common", "actions.checkForUpdates") || "Check for Updates",
+						click: runUpdateCheck,
+					},
+				]
+			: []),
+		...(showUsagePingToggle()
+			? [
+					{
+						label: mainT("common", "actions.usagePing") || "Send Anonymous Usage Count",
+						type: "checkbox" as const,
+						checked: usagePingEnabled,
+						click: (item: Electron.MenuItem) => {
+							// Electron ticks the box before this runs: it shows the stored choice
+							// until the new one is stored.
+							item.checked = usagePingEnabled;
+							void persistUsagePingEnabled(!usagePingEnabled);
+						},
+					},
+				]
+			: []),
+		// The About box's other homes are menu-bar items, and no window this app creates
+		// shows a menu bar: the HUD is frameless (electron/windows.ts), and the editor and
+		// notes windows call setAutoHideMenuBar(true) on Windows and Linux. Without this
+		// entry the box — and the Copy button that is the point of building it ourselves —
+		// is reachable there only by opening the editor and holding Alt.
+		isMac
+			? {
+					role: "about" as const,
+					label: mainT("common", "actions.about") || "About OpenScreen",
+				}
+			: {
+					label: mainT("common", "actions.about") || "About OpenScreen",
+					click: runAboutDialog,
+				},
+		// Right next to About, and reachable without opening any window: this is the
+		// one place in the app most likely to still be usable right after a recording
+		// failed to stop, which is exactly when the [stop-timing]/encoder-selection
+		// lines this exports are worth the most (getopenscreen/openscreen#460).
+		{
+			label: mainT("common", "actions.saveDiagnostics") || "Save Diagnostics",
+			click: () => runSaveDiagnostics(),
+		},
+		...(isMac
+			? [
+					{
+						label: mainT("common", "actions.permissions") || "Permissions…",
+						click: showPermissionsWindow,
+					},
+				]
+			: []),
+	];
+}
+
 function updateTrayMenu(recording: boolean = false) {
+	if (isMac) {
+		fork.syncMenuBar();
+		return;
+	}
 	if (!tray) return;
 	const trayIcon = recording ? recordingTrayIcon : defaultTrayIcon;
 	const trayToolTip = recording
@@ -1040,72 +1165,7 @@ function updateTrayMenu(recording: boolean = false) {
 						showMainWindow();
 					},
 				},
-				...(updateBadge
-					? [
-							{
-								label:
-									mainT("common", "actions.updateTo", { version: updateBadge.version }) ||
-									`Update to ${updateBadge.version}`,
-								click: runApplyUpdate,
-							},
-						]
-					: []),
-				// Omitted entirely where a package manager owns the update (Microsoft Store,
-				// Flathub, Snap, Nix): there the app is already kept current, and offering a
-				// GitHub download walks the user into a second, parallel installation.
-				...(canOfferUpdateCheck()
-					? [
-							{
-								label: mainT("common", "actions.checkForUpdates") || "Check for Updates",
-								click: runUpdateCheck,
-							},
-						]
-					: []),
-				...(showUsagePingToggle()
-					? [
-							{
-								label: mainT("common", "actions.usagePing") || "Send Anonymous Usage Count",
-								type: "checkbox" as const,
-								checked: usagePingEnabled,
-								click: (item: Electron.MenuItem) => {
-									// Electron ticks the box before this runs: it shows the stored choice
-									// until the new one is stored.
-									item.checked = usagePingEnabled;
-									void persistUsagePingEnabled(!usagePingEnabled);
-								},
-							},
-						]
-					: []),
-				// The About box's other homes are menu-bar items, and no window this app creates
-				// shows a menu bar: the HUD is frameless (electron/windows.ts), and the editor and
-				// notes windows call setAutoHideMenuBar(true) on Windows and Linux. Without this
-				// entry the box — and the Copy button that is the point of building it ourselves —
-				// is reachable there only by opening the editor and holding Alt.
-				isMac
-					? {
-							role: "about" as const,
-							label: mainT("common", "actions.about") || "About OpenScreen",
-						}
-					: {
-							label: mainT("common", "actions.about") || "About OpenScreen",
-							click: runAboutDialog,
-						},
-				// Right next to About, and reachable without opening any window: this is the
-				// one place in the app most likely to still be usable right after a recording
-				// failed to stop, which is exactly when the [stop-timing]/encoder-selection
-				// lines this exports are worth the most (getopenscreen/openscreen#460).
-				{
-					label: mainT("common", "actions.saveDiagnostics") || "Save Diagnostics",
-					click: () => runSaveDiagnostics(),
-				},
-				...(isMac
-					? [
-							{
-								label: mainT("common", "actions.permissions") || "Permissions…",
-								click: showPermissionsWindow,
-							},
-						]
-					: []),
+				...trayUtilityItems(),
 				{ type: "separator" as const },
 				{
 					label: mainT("common", "actions.quit") || "Quit",
@@ -1149,13 +1209,14 @@ function forceCloseEditorWindow(windowToClose: BrowserWindow | null) {
 }
 
 function createEditorWindowWrapper() {
-	if (mainWindow) {
+	if (mainWindow && !mainWindow.isDestroyed()) {
 		isForceClosing = true;
 		mainWindow.close();
 		isForceClosing = false;
 		mainWindow = null;
 	}
 	mainWindow = createEditorWindow();
+	forgetWhenClosed(mainWindow);
 	editorHasUnsavedChanges = false;
 
 	mainWindow.on("close", (event) => {
@@ -1180,13 +1241,17 @@ function createEditorWindowWrapper() {
 				windowToClose.webContents.send("request-save-before-close");
 				ipcMain.once("save-before-close-done", (event, shouldClose: boolean) => {
 					if (event.sender.id !== windowToClose?.webContents.id) return;
-					if (!shouldClose) return;
+					if (!shouldClose) {
+						fork.quitCancelled();
+						return;
+					}
 					forceCloseEditorWindow(windowToClose);
 				});
 			} else if (choice === "discard") {
 				forceCloseEditorWindow(windowToClose);
 			}
 			// "cancel": flag reset, window stays open
+			else fork.quitCancelled();
 		});
 	});
 }
@@ -1232,6 +1297,8 @@ function createCountdownOverlayWindowWrapper() {
 // CLI mode owns its own lifecycle (see electron/cli/cliMain.ts).
 if (!cliCommand) {
 	app.on("window-all-closed", () => {
+		// macOS: the app stays in the menu bar unless the user chose otherwise, or is quitting.
+		if (fork.staysOpenWithoutWindows()) return;
 		// Only when it is what starts the quit: a quit already under way closes every window too.
 		if (!sttShutdownPromise) {
 			console.info("[app] the last window closed; quitting");
@@ -1265,7 +1332,7 @@ if (!cliCommand) {
 }
 
 app.on("activate", () => {
-	if (cliCommand) return;
+	if (cliCommand || !fork.opensWindowOnActivate()) return;
 	// On macOS, re-open a window when the dock icon is clicked and none are open.
 	const hasVisibleWindow = BrowserWindow.getAllWindows().some((window) => {
 		if (window.isDestroyed() || !window.isVisible()) {
@@ -1324,6 +1391,9 @@ app.on("will-quit", () => {
 const appReady = !cliCommand && hasSingleInstanceLock ? app.whenReady() : null;
 
 appReady?.then(async () => {
+	fork.initAppearance();
+	fork.start();
+
 	// Force "regular" activation policy so the Dock icon appears. The HUD overlay
 	// (transparent, frameless, skipTaskbar) is the first window, and AppKit would
 	// otherwise classify us as an accessory app.
@@ -1404,7 +1474,7 @@ appReady?.then(async () => {
 	registerPermissionsIpc();
 
 	ipcMain.on("hud-overlay-close", () => {
-		app.quit();
+		if (!fork.closeHudInsteadOfQuitting()) app.quit();
 	});
 	ipcMain.handle("set-locale", (_, locale: string) => {
 		setMainLocale(locale);
@@ -1413,6 +1483,7 @@ appReady?.then(async () => {
 	});
 
 	ipcMain.handle("update-global-shortcut", (_, binding: ShortcutBinding) => {
+		if (fork.usesBinding(binding)) return { success: false };
 		const success = registerOpenAppShortcut(binding, showMainWindow);
 		return { success };
 	});
@@ -1547,7 +1618,7 @@ appReady?.then(async () => {
 
 	function switchToHudWrapper() {
 		if (isWindowsUpdatePending()) return;
-		if (mainWindow) {
+		if (mainWindow && !mainWindow.isDestroyed()) {
 			isForceClosing = true;
 			mainWindow.close();
 			isForceClosing = false;
@@ -1556,7 +1627,7 @@ appReady?.then(async () => {
 		showMainWindow();
 	}
 
-	const { mcpController, mcpAppChannel } = registerIpcHandlers(
+	const { mcpController, mcpAppChannel, forkServices } = registerIpcHandlers(
 		createEditorWindowWrapper,
 		createSourceSelectorWindowWrapper,
 		createCountdownOverlayWindowWrapper,
@@ -1583,6 +1654,8 @@ appReady?.then(async () => {
 		() => editorHasUnsavedChanges,
 	);
 
+	fork.attach({ ...forkServices, switchToHud: switchToHudWrapper });
+
 	// Native STT (whisper.cpp + forced alignment) — single instance per app.
 	registerSttIpc(ipcMain);
 
@@ -1602,7 +1675,8 @@ appReady?.then(async () => {
 		return;
 	}
 
-	createWindow();
+	const startsHidden = fork.startsHidden();
+	if (!startsHidden) createWindow();
 	// Off unless the user turned it on in Settings → AI. Started here rather than
 	// in registerIpcHandlers so neither the headless CLI nor a bench run binds it.
 	void mcpController.startIfEnabled();
@@ -1612,7 +1686,9 @@ appReady?.then(async () => {
 	serveAppChannel({ userDataDir: app.getPath("userData"), ...mcpAppChannel })
 		.then((channel) => app.once("will-quit", () => channel.close()))
 		.catch((error) => console.warn("[mcp] could not open the channel for openscreen mcp:", error));
-	void showPermissionsWindowIfNeeded().catch((error) =>
-		console.warn("[permissions] could not read the permissions at launch:", error),
-	);
+	if (!startsHidden) {
+		void showPermissionsWindowIfNeeded().catch((error) =>
+			console.warn("[permissions] could not read the permissions at launch:", error),
+		);
+	}
 });
