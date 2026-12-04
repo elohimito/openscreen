@@ -9,8 +9,10 @@ import {
 } from "react";
 import { createPortal } from "react-dom";
 import { useI18n, useScopedT } from "@/contexts/I18nContext";
+import { useRecorderBridge } from "@/hooks/fork/useRecorderBridge";
 import { getAvailableLocales, getLocaleName } from "@/i18n/loader";
 import { offersEditableCursor } from "@/lib/editableCursorAvailability";
+import { mirrorThemeInto } from "@/lib/fork/mirrorTheme";
 import { canTurnMicrophoneOn } from "@/lib/microphoneAvailability";
 import { loadUserPreferences, saveUserPreferences } from "@/lib/userPreferences";
 import { nativeBridgeClient } from "@/native";
@@ -132,6 +134,7 @@ export function LaunchWindow({ isCompactHud = false }: { isCompactHud?: boolean 
 		toggleRecording,
 		togglePaused,
 		canPauseRecording,
+		countdownActive,
 		restartRecording,
 		cancelRecording,
 		microphoneEnabled,
@@ -973,6 +976,27 @@ export function LaunchWindow({ isCompactHud = false }: { isCompactHud?: boolean 
 		});
 	}, [applySelectedSource]);
 
+	// The menu bar and the global recording shortcuts drive this same recorder.
+	useRecorderBridge({
+		status: {
+			recording,
+			paused,
+			saving,
+			countdown: countdownActive,
+			canPause: canPauseRecording,
+			elapsedSeconds,
+		},
+		record: (sourceSelected) => handleRecordButtonClickRef.current(sourceSelected),
+		toggleRecording,
+		togglePaused,
+		openSourceSelector: () => void openSourceSelector(),
+		refreshSource: async () => {
+			const source = await window.electronAPI?.getSelectedSource?.();
+			applySelectedSource(source ?? null);
+			return !!source;
+		},
+	});
+
 	const sendHudOverlayHide = useCallback(() => {
 		window.electronAPI?.hudOverlayHide?.();
 	}, []);
@@ -1660,7 +1684,7 @@ function HudDetachedWindow({
 	useLayoutEffect(() => {
 		if (title) doc.title = title;
 		doc.documentElement.dir = document.documentElement.dir;
-		doc.documentElement.className = document.documentElement.className;
+		const stopMirroring = mirrorThemeInto(doc);
 		const styles = Array.from(document.querySelectorAll('link[rel="stylesheet"], style'), (node) =>
 			doc.importNode(node, true),
 		);
@@ -1674,11 +1698,12 @@ function HudDetachedWindow({
 			popup.removeEventListener("keydown", handleKey);
 			if (onClose) popup.removeEventListener("pagehide", onClose);
 			for (const style of styles) style.remove();
+			stopMirroring();
 		};
 	}, [doc, popup, title, onClose]);
 
 	return createPortal(
-		<div lang={locale} className={onClose ? "dark h-screen overflow-hidden" : "dark"}>
+		<div lang={locale} className={onClose ? "h-screen overflow-hidden" : undefined}>
 			{children}
 		</div>,
 		doc.body,

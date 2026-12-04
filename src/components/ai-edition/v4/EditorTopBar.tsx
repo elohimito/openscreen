@@ -14,6 +14,7 @@ import {
 	Redo2,
 	RefreshCw,
 	Save,
+	Settings,
 	Sparkles,
 	Star,
 	Sun,
@@ -27,6 +28,7 @@ import { useShortcuts } from "@/contexts/ShortcutsContext";
 import { useTheme } from "@/hooks/useTheme";
 import { useUpdateBadge } from "@/hooks/useUpdateBadge";
 import { getAvailableLocales, getLocaleName } from "@/i18n/loader";
+import { forkApi } from "@/lib/fork/bridge";
 import { moveMenuFocus } from "@/lib/menuKeyboard";
 import { formatFirstFixedBinding } from "@/lib/shortcuts";
 import { StylePresetsMenu } from "../StylePresetsMenu";
@@ -309,6 +311,7 @@ function AppMenu({ actions }: { actions: TopBarActions }) {
 	const tCommon = useScopedT("common");
 	const tEditor = useScopedT("editor");
 	const tShortcuts = useScopedT("shortcuts");
+	const tFork = useScopedT("fork");
 	const { theme, toggle: toggleTheme } = useTheme();
 	const { locale, setLocale } = useI18n();
 	const [open, setOpen] = useState(false);
@@ -463,6 +466,17 @@ function AppMenu({ actions }: { actions: TopBarActions }) {
 						<Keyboard size={15} />
 						{tShortcuts("title")}
 					</button>
+					{forkApi() ? (
+						<button
+							type="button"
+							role="menuitem"
+							className={styles.appMenuRow}
+							onClick={run(() => void forkApi()?.openSettings())}
+						>
+							<Settings size={15} />
+							{tFork("settings.title")}
+						</button>
+					) : null}
 					{/* Settings surfaces together, above the separator. Both rows are labelled with the
 					    title of the dialog they open, so neither can drift from it — and unlike the AI
 					    panel's own entry points, this one is reachable in Media and Rec too, which is
