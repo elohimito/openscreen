@@ -1,0 +1,228 @@
+name: Fork - macOS release (unsigned)
+
+# Fork-only, manual. Builds an installable macOS app from `custom`.
+#
+# The result is AD-HOC signed: no Apple Developer ID, NOT notarized. Gatekeeper
+# blocks it until the person installing it allows it. No secrets are used.
+# See docs/fork/macos-release-signing.md.
+on:
+  workflow_dispatch:
+    inputs:
+      arch:
+        description: "macOS architecture"
+        required: true
+        default: arm64
+        type: choice
+        options:
+          - arm64
+          - x64
+          - both
+      draft_release:
+        description: "Also create a draft GitHub release"
+        required: true
+        default: false
+        type: boolean
+
+permissions: {}
+
+concurrency:
+  group: fork-release-mac
+  cancel-in-progress: false
+
+jobs:
+  resolve:
+    name: Resolve the commit
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    outputs:
+      sha: ${{ steps.sha.outputs.sha }}
+    steps:
+      # Resolved once, so both architectures and the release are the same commit
+      # even if `custom` moves while they build. Always `custom`, whichever branch
+      # the run was dispatched from.
+      - uses: actions/checkout@v7
+        with:
+          ref: custom
+          persist-credentials: false
+      - id: sha
+        run: echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+
+  build:
+    name: macOS ${{ matrix.arch }}
+    needs: resolve
+    # Each architecture builds natively: ffmpeg, the compositor addon and the STT
+    # helper all target the host.
+    runs-on: ${{ matrix.arch == 'x64' && 'macos-15-intel' || 'macos-latest' }}
+    timeout-minutes: 120
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        arch: ${{ fromJSON(inputs.arch == 'both' && '["arm64", "x64"]' || format('["{0}"]', inputs.arch)) }}
+    env:
+      # Never pick up a signing identity: this build is ad-hoc signed below.
+      CSC_IDENTITY_AUTO_DISCOVERY: "false"
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.resolve.outputs.sha }}
+          persist-credentials: false
+
+      - name: Require the fork's electron-builder config
+        run: |
+          test -f electron-builder.custom.json5 \
+            || { echo "::error::electron-builder.custom.json5 is missing from custom. It gives the fork its own appId and disables publishing; refusing to build with upstream's identity."; exit 1; }
+
+      # No caches anywhere in this job: what gets installed is built from this
+      # commit and the pinned, checksummed downloads, nothing left by an earlier run.
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.11"
+
+      - run: npm ci
+
+      - name: Ensure sharp prebuilt
+        run: npm rebuild sharp
+        env:
+          npm_config_build_from_source: "false"
+
+      - name: Build the Swift capture helpers
+        run: npm run build:native:mac
+        env:
+          OPENSCREEN_MAC_HELPER_ARCHS: ${{ matrix.arch }}
+
+      - name: Vendor LGPL ffmpeg
+        run: npm run fetch:ffmpeg:mac
+
+      - name: Stage ONNX Runtime (no-op on x64, which has no upstream build)
+        run: npm run fetch:onnxruntime
+
+      - name: Install Rust toolchain
+        run: |
+          curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --default-toolchain stable --target ${{ matrix.arch == 'x64' && 'x86_64' || 'aarch64' }}-apple-darwin
+          echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
+
+      - name: Build the Metal compositor addon
+        run: npm run build:native:compositor:mac
+
+      # scripts/before-pack.cjs refuses to package without the speech-to-text
+      # helper. Built from source here rather than downloaded from upstream's runs.
+      - name: Build the whisper.cpp speech-to-text helper
+        run: npm run build:whisper-binaries
+
+      - name: Typecheck and build
+        run: npx tsc && npx vite build
+
+      - name: Generate third-party licences
+        run: npm run licenses:generate
+
+      - name: Package the .app
+        run: npx electron-builder --config electron-builder.custom.json5 --mac --${{ matrix.arch }} --dir --publish never
+
+      - name: Locate and check the .app
+        id: app
+        env:
+          ARCH: ${{ matrix.arch }}
+        run: |
+          if [[ "$ARCH" == "arm64" ]]; then ARCH_DIR=mac-arm64; MACHO=arm64; else ARCH_DIR=mac; MACHO=x86_64; fi
+          APP="$(find release -maxdepth 4 -type d -path "*/${ARCH_DIR}/*.app" | head -n 1)"
+          if [[ -z "$APP" ]]; then
+            echo "::error::no .app under release/*/${ARCH_DIR}/"
+            find release -maxdepth 4 -print || true
+            exit 1
+          fi
+          plist() { /usr/libexec/PlistBuddy -c "Print :$1" "$APP/Contents/Info.plist"; }
+          BUNDLE_ID="$(plist CFBundleIdentifier)"
+          ACTUAL="$(lipo -archs "$APP/Contents/MacOS/$(plist CFBundleExecutable)")"
+          [[ " $ACTUAL " == *" $MACHO "* ]] \
+            || { echo "::error::expected a ${MACHO} binary, got '${ACTUAL}'"; exit 1; }
+          [[ "$BUNDLE_ID" != "com.etiennelescot.openscreen" ]] \
+            || { echo "::error::the app carries upstream's bundle id; electron-builder.custom.json5 must set its own appId"; exit 1; }
+          {
+            echo "path=$APP"
+            echo "bundle_id=$BUNDLE_ID"
+            echo "version=$(plist CFBundleShortVersionString)"
+          } >> "$GITHUB_OUTPUT"
+
+      # Not a Developer ID signature. It seals the bundle under its own identifier,
+      # which arm64 needs to launch it and macOS needs to attach permissions to it
+      # (same reasoning as build.yml's "Ad-hoc sign the .app").
+      - name: Ad-hoc sign the .app
+        env:
+          APP: ${{ steps.app.outputs.path }}
+        run: codesign --force --deep --sign - --options runtime --entitlements macos.entitlements "$APP"
+
+      - name: Verify the ad-hoc signature
+        env:
+          APP: ${{ steps.app.outputs.path }}
+          BUNDLE_ID: ${{ steps.app.outputs.bundle_id }}
+        run: |
+          codesign --verify --deep --strict "$APP"
+          ACTUAL="$(codesign -dv --verbose=2 "$APP" 2>&1 | sed -n 's/^Identifier=//p')"
+          [[ "$ACTUAL" == "$BUNDLE_ID" ]] \
+            || { echo "::error::signed as '${ACTUAL}', not '${BUNDLE_ID}'"; exit 1; }
+
+      - name: Create the ZIP and DMG
+        env:
+          APP: ${{ steps.app.outputs.path }}
+          VERSION: ${{ steps.app.outputs.version }}
+          ARCH: ${{ matrix.arch }}
+        run: |
+          NAME="$(basename "$APP" .app)"
+          BASE="${NAME// /-}-${VERSION}-macOS-${ARCH}-unsigned"
+          mkdir -p out staging
+          # ditto, not zip: zip breaks the framework symlinks and with them the signature.
+          ditto -c -k --sequesterRsrc --keepParent "$APP" "out/${BASE}.zip"
+          cp -R "$APP" staging/
+          ln -s /Applications staging/Applications
+          hdiutil create -srcfolder staging -volname "$NAME" -fs HFS+ -format UDBZ "out/${BASE}.dmg"
+          (cd out && shasum -a 256 "${BASE}.dmg" "${BASE}.zip" > "${BASE}.sha256")
+          ls -l out
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: fork-mac-${{ matrix.arch }}-unsigned
+          path: out/*
+          if-no-files-found: error
+          retention-days: 30
+
+  draft-release:
+    name: Draft release
+    needs: [resolve, build]
+    if: inputs.draft_release
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    # The only job with a write token. It checks out nothing and runs no repository code.
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: fork-mac-*-unsigned
+          path: out
+          merge-multiple: true
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          SHA: ${{ needs.resolve.outputs.sha }}
+          REPO: ${{ github.repository }}
+          RUN_NUMBER: ${{ github.run_number }}
+        run: |
+          # Deliberately not `v*`: publishing such a tag would match upstream's build.yml.
+          TAG="fork-mac-$(date -u +%Y%m%d)-${RUN_NUMBER}"
+          cat > notes.md <<EOF
+          Personal fork build of \`custom\` at ${SHA}.
+
+          **Unsigned (ad-hoc signature only). Not signed with an Apple Developer ID and not notarized.**
+          macOS will block the first launch. Installation steps:
+          https://github.com/${REPO}/blob/${SHA}/docs/fork/macos-release-signing.md
+          EOF
+          gh release create "$TAG" out/* --repo "$REPO" --target "$SHA" \
+            --draft --prerelease --title "Fork macOS build ${TAG} (unsigned)" --notes-file notes.md
