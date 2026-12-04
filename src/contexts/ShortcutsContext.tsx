@@ -39,6 +39,24 @@ export function ShortcutsProvider({ children }: { children: ReactNode }) {
 	const [isConfigOpen, setIsConfigOpen] = useState(false);
 	const [openAppAvailable, setOpenAppAvailable] = useState(true);
 
+	// Another window (Settings) may have saved other shortcuts since this one loaded them.
+	// Not while the dialog is open: its draft starts from these.
+	useEffect(() => {
+		if (isConfigOpen) return;
+		const reload = () => {
+			window.electronAPI
+				?.getShortcuts?.()
+				?.then((saved) => {
+					if (saved) setShortcuts(mergeWithDefaults(saved as Partial<ShortcutsConfig>));
+				})
+				.catch(() => {
+					// Keep what is loaded.
+				});
+		};
+		window.addEventListener("focus", reload);
+		return () => window.removeEventListener("focus", reload);
+	}, [isConfigOpen]);
+
 	useEffect(() => {
 		setIsMac(getIsMac());
 

@@ -33,6 +33,11 @@ const ShortcutsConfigDialog = lazy(() =>
 		default: module.ShortcutsConfigDialog,
 	})),
 );
+const SettingsWindow = lazy(() =>
+	import("./components/fork/SettingsWindow").then((module) => ({
+		default: module.SettingsWindow,
+	})),
+);
 const ProviderSettingsDialog = lazy(() =>
 	import("./components/ai-edition/ProviderSettings").then((module) => ({
 		default: module.ProviderSettingsDialog,
@@ -98,6 +103,12 @@ export default function App() {
 				return <CountdownOverlay />;
 			case "permissions":
 				return <PermissionsWindow />;
+			case "settings":
+				return (
+					<Suspense fallback={null}>
+						<SettingsWindow />
+					</Suspense>
+				);
 			case "cli-export":
 				return (
 					<Suspense fallback={null}>

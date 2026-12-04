@@ -114,6 +114,16 @@ export function I18nProvider({ children }: { children: ReactNode }) {
 		window.electronAPI?.setLocale?.(locale);
 	}, [locale]);
 
+	// The language chosen in another window (Settings) applies to this one too.
+	useEffect(() => {
+		const onStorage = (event: StorageEvent) => {
+			if (event.key !== LOCALE_STORAGE_KEY || !event.newValue) return;
+			if (isSupportedLocale(event.newValue)) setLocaleState(event.newValue);
+		};
+		window.addEventListener("storage", onStorage);
+		return () => window.removeEventListener("storage", onStorage);
+	}, []);
+
 	useEffect(() => {
 		if (hasRunSystemLocaleCheckRef.current) return;
 		hasRunSystemLocaleCheckRef.current = true;
