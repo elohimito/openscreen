@@ -31,6 +31,8 @@ Last updated 2026-12-04. Target machine: Apple M1 Max, arm64.
 | Packaged app, driven over the DevTools protocol with a temporary profile | default preset applied to a new project; gradient editor opens with the preset's stops and angle; Brand Presets menu; live light and dark; Settings General |
 | Packaged app, edge detection on synthetic video with a 2 px black right column | 2 px found beside white and beside saturated blue; source file unchanged |
 | `scripts/fork/edge-probe.swift` on the target Mac | transparent corners, 8 to 10 px diagonal; no black column or row at five sizes |
+| GitHub setup | done 2026-12-04: default branch `custom`, Issues on, Actions may create pull requests, only the three `fork-*` workflows active |
+| Upstream sync run on GitHub | passed; no new upstream commits, so no pull request and no merge check |
 | `npm run test:swift:mac` | **not run**: needs full Xcode (`no such module 'XCTest'`) |
 
 ## Pending: needs a person at the Mac
@@ -41,8 +43,9 @@ Last updated 2026-12-04. Target machine: Apple M1 Max, arm64.
 - [ ] If a Chrome recording still shows a right-edge line, keep the file so it can be measured.
 - [ ] The 13 menu bar, lifecycle, shortcut and appearance steps in [macos-integration.md](macos-integration.md).
 - [ ] Set "Rife App Tutorials" as the default for new recordings, if wanted.
-- [ ] GitHub setup in [upstream-sync.md](upstream-sync.md): default branch, Issues, Actions, upstream workflows off.
-- [ ] Run the sync and release workflows once. Neither has run on GitHub.
+- [ ] Run the release workflow once. It has not run on GitHub.
+- [ ] Optional: add the `FORK_SYNC_TOKEN` secret ([upstream-sync.md](upstream-sync.md)). Without it,
+  a sync fails and opens an issue when upstream changes its workflow files.
 
 ## Known issues
 
