@@ -500,6 +500,11 @@
 		"copyFailed": "コピーできませんでした",
 		"updateFailed": "MCP サーバーを更新できませんでした"
 	},
+	"transcriptionSettings": {
+		"title": "文字起こし",
+		"autoLabel": "自動文字起こし",
+		"auto": "新しいメディアを自動で文字起こしする"
+	},
 	"cpuCompositor": {
 		"notice": "対応 GPU がないため CPU で描画しています。再生が遅くなります。",
 		"exportWarning": "対応 GPU がありません。この書き出しは CPU で実行されるため、通常よりはるかに時間がかかります。"
