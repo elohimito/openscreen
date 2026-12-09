@@ -80,6 +80,7 @@ import { checkLatestRelease } from "./update-checker";
 import {
 	doNotTrack,
 	loadUsagePingState,
+	recordFirstEditorExport,
 	sendUsagePing,
 	setUsagePingEnabled,
 	USAGE_PING_INTERVAL_MS,
@@ -1529,6 +1530,7 @@ appReady?.then(async () => {
 	const starPromptSettings = new AppSettingsStore(app.getPath("userData"));
 
 	ipcMain.handle("star-prompt:export-finished", () => {
+		recordFirstEditorExport(app.getPath("userData"), getInstallChannel());
 		const { successfulExports, dismissed } = starPromptSettings.recordSuccessfulExport();
 		return {
 			offer: offersStarPrompt({

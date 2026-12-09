@@ -500,6 +500,11 @@
 		"copyFailed": "Kopírování se nezdařilo",
 		"updateFailed": "MCP server se nepodařilo aktualizovat"
 	},
+	"transcriptionSettings": {
+		"title": "Přepis",
+		"autoLabel": "Automatický přepis",
+		"auto": "Automaticky přepisovat nová média"
+	},
 	"cpuCompositor": {
 		"notice": "Běží bez kompatibilního GPU, takže renderování probíhá na CPU a přehrávání je pomalejší.",
 		"exportWarning": "Žádné kompatibilní GPU: tento export běží na CPU a bude trvat mnohem déle než obvykle."
